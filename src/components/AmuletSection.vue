@@ -139,7 +139,7 @@ function reset(){
 .extra,.breakpoint {border-top:1px solid #574b36;margin-top:12px;padding-top:10px;}
 .extra summary,.breakpoint summary{color:#e3c483;font-weight:600;cursor:pointer;margin-bottom:8px;}
 .preview-column {min-width:0;}
-.actions {display:grid;gap:8px;margin:12px auto;max-width:300px;}
+.actions {display:grid;gap:8px;margin:12px auto;max-width:300px;}.actions :deep(.v-btn){min-height:42px;}
 .audit p,.fit-panel p {font-size:.88rem;line-height:1.45;margin:7px 0;}
 .audit h3,.fit-panel h3{font-size:1rem;}
 .gold {color:#efd091;}

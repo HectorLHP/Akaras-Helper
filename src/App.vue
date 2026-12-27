@@ -6,41 +6,21 @@
       scroll-behavior="hide"
       scroll-threshold="10"
       class="nav-bar"
-      color="black"
+      color="#14120f"
     >
-      <v-btn color="secondary" @click="$router.push('/')"> Home </v-btn>
-      <v-toolbar-title>Akara's Helper</v-toolbar-title>
+      <v-btn class="nav-home" color="secondary" @click="$router.push('/')">Home</v-btn>
+      <v-toolbar-title class="nav-title">Akara's Helper</v-toolbar-title>
 
-      <v-spacer></v-spacer>
+
 
       <!-- Donate Button (Triggers the modal) -->
-      <v-btn v-if="!localPreview" color="primary" @click="showModal = true">Buy me a coffee</v-btn>
+      <v-btn v-if="!localPreview" class="nav-donate" color="primary" aria-label="Feed the AI a byte" @click="showModal = true"><span class="donate-wide">Feed the AI a byte</span><span class="donate-compact" aria-hidden="true">Feed a byte</span></v-btn>
 
       <v-btn v-if="signedIn&&!localPreview" variant="text" size="small" :loading="signingOut" :disabled="signingOut" @click="logout">Sign out</v-btn>
       <span v-if="localPreview" class="text-caption pr-4">LOCAL PREVIEW</span>
     </v-app-bar>
 
-    <!-- PayPal Donation Modal -->
-    <v-dialog v-model="showModal" max-width="500px">
-      <v-card>
-        <v-card-title class="headline">Support Our Project</v-card-title>
-        <v-card-text>
-          <p>Thank you for considering a donation! You can donate via PayPal using the link below:</p>
-          <v-btn
-            color="primary"
-            :href="paypalLink"
-            target="_blank"
-            block
-            class="mt-4"
-          >
-            Donate via PayPal
-          </v-btn>
-        </v-card-text>
-        <v-card-actions>
-          <v-btn text @click="showModal = false">Close</v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
+    <ByteSupport v-model="showModal" :paypal-link="paypalLink" />
 
     <!-- Feedback Button -->
     <feedback-form :local-preview="localPreview" ref="feedbackForm" />
@@ -68,13 +48,14 @@
 <script>
 import {accountActions} from './auth.js';
 import FeedbackForm from './components/FeedbackForm.vue';
+import ByteSupport from './components/ByteSupport.vue';
 import ProjectAbout from './components/ProjectAbout.vue';
 import CommunityRoadmap from './components/CommunityRoadmap.vue';
 import {analyticsChoice,telemetryAvailable,setAnalyticsChoice} from './telemetry.js';
 
 
 export default {
-  components: { FeedbackForm, ProjectAbout, CommunityRoadmap },
+  components: { FeedbackForm, ProjectAbout, CommunityRoadmap, ByteSupport },
   data() {
     return {
       localPreview: import.meta.env.VITE_LOCAL_PREVIEW === 'true',
@@ -112,8 +93,23 @@ export default {
   background-position: center !important;
   background-repeat: no-repeat !important;
   height: 64px;
+  border-bottom:1px solid #5d4a30;
 }
 
+.nav-bar :deep(.v-toolbar__content) {gap:8px;padding:0 14px;}
+.nav-title {color:#f2dfb8;font-weight:650;letter-spacing:.01em;min-width:0;}
+.nav-home,.nav-donate {font-weight:600;}
+.donate-compact {display:none;}
+.donation-card {background:#201d18;color:#eee2cb;border:1px solid #80683d;border-radius:10px;}
+.donation-card .headline {color:#f2dca9;}
+.donation-card p {line-height:1.5;}
+@media(max-width:560px){
+ .nav-bar :deep(.v-toolbar__content){gap:4px;padding:0 7px;}
+ .nav-title{font-size:1rem;margin-inline-start:4px!important;}
+ .nav-home,.nav-donate{min-width:0;padding-inline:9px!important;font-size:.8rem;}
+ .donate-wide{display:none;}
+ .donate-compact{display:inline;}
+}
 .v-application {
   background-color: transparent;
   box-shadow: none;

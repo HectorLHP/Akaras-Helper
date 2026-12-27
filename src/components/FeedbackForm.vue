@@ -8,8 +8,8 @@
         <template v-else>
           <p class="feedback-context">Your message, category, limited route and random event identifiers are sent through PostHog. This is separate from optional pageview analytics.</p>
           <v-form ref="feedbackForm" @submit.prevent="submitFeedback">
-            <v-textarea v-model="feedback.message" label="Your Feedback" :rules="[rules.required,rules.length]" :disabled="submitting" maxlength="3000" counter outlined required />
-            <v-select v-model="feedback.type" :items="feedbackTypes" label="Type" :rules="[rules.required]" :disabled="submitting" outlined />
+            <v-textarea v-model="feedback.message" label="Your Feedback" :rules="[rules.required,rules.length]" :disabled="submitting" maxlength="3000" counter variant="outlined" required />
+            <v-select v-model="feedback.type" :items="feedbackTypes" label="Type" :rules="[rules.required]" :disabled="submitting" variant="outlined" />
           </v-form>
         </template>
         <p v-if="status" :role="success?'status':'alert'" :class="['demo-note',{'success':success}]" data-testid="feedback-status">{{status}}</p>

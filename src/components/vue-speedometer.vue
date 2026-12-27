@@ -31,7 +31,7 @@ const segments=computed(()=>gaugeSegments(props.totalScore,props.scoreMax,props.
 </script>
 <style scoped>
 .results-block{background:transparent;border-radius:10px;padding:16px;width:100%;min-width:0;max-width:500px;text-align:center;}
-.result-actions{margin:0 0 14px;gap:2px;}
+.result-actions{margin:0 0 14px;gap:4px;width:min(100%,300px);}.result-actions :deep(.v-btn){width:100%;min-height:42px;}
 .roll-gauge{background:linear-gradient(155deg,#242019,#181714);border:1px solid #78613b;box-shadow:inset 0 1px 0 #bd9b5824,0 4px 14px #0004;border-radius:9px;width:100%;max-width:350px;padding:15px 17px 12px;margin-bottom:12px;text-align:left;}
 .gauge-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;}
 .gauge-kicker{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#e3c483;}
