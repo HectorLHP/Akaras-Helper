@@ -11,11 +11,12 @@
             :items="ringTypes" item-title="title" item-value="value"
             label="Select Ring Type"
             variant="solo"
+            density="comfortable"
             class="ring-type-dropdown"
             hide-details
           />
-          <v-select :menu-props="{contentClass:'jewelry-field-menu'}" v-model="edition" :items="editionOptions" item-title="title" item-value="value" label="Ruleset" variant="solo" density="compact" hide-details class="edition-dropdown" />
-          <v-select :menu-props="{contentClass:'jewelry-field-menu'}" v-model="resistanceMode" :items="resistanceOptions" item-title="title" item-value="value" label="How resistances are entered" variant="solo" density="compact" hide-details class="resist-dropdown" />
+          <v-select :menu-props="{contentClass:'jewelry-field-menu'}" v-model="edition" :items="editionOptions" item-title="title" item-value="value" label="Ruleset" variant="solo" density="comfortable" hide-details class="edition-dropdown" />
+          <v-select :menu-props="{contentClass:'jewelry-field-menu'}" v-model="resistanceMode" :items="resistanceOptions" item-title="title" item-value="value" label="How resistances are entered" variant="solo" density="comfortable" hide-details class="resist-dropdown" />
         </v-col>
       </v-row>
 
@@ -48,6 +49,7 @@
                 :disabled="!capacity.canEdit(stat)" :title="capacity.reason(stat)"
                 :max="fieldCap(stat)" min="0"
                 variant="solo"
+                density="comfortable"
                 class="stat-input"
               />
             </div>
@@ -65,6 +67,7 @@
                 :disabled="!capacity.canEdit(stat)" :title="capacity.reason(stat)"
                 :max="fieldCap(stat)" min="0"
                 variant="solo"
+                density="comfortable"
                 class="stat-input"
               />
             </div>
@@ -211,12 +214,7 @@ function clearInputs() {
   margin-bottom: 10px; /* Optional spacing */
 }
 
-.ring-type-dropdown {
-  margin-bottom: 20px;
-  max-width: 245px;
-  height: 55px;
-  max-height: 35px;
-}
+.ring-type-dropdown { max-width:245px; min-width:220px; }
 
 h3 {
   margin-bottom: 5px;
@@ -224,10 +222,7 @@ h3 {
   text-shadow:0 1px 3px #000,0 0 5px #000;
 }
 
-.stat-input {
-  height: 50px;
-  margin-bottom: 10px;
-}
+.stat-input { height:48px; margin-bottom:7px; }
 
 .input-columns {
   max-width: 400px;

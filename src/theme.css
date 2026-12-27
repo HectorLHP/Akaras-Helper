@@ -1,0 +1,48 @@
+/* Shared presentation only. Existing Vuetify semantics and disabled states remain. */
+.v-btn {
+  letter-spacing:.035em;
+  text-transform:none;
+  border-radius:6px;
+}
+.v-btn.bg-primary:not(.v-btn--disabled) {
+  background:linear-gradient(180deg,#e0c58f,#bd9651)!important;
+  color:#21190d!important;
+  font-weight:650;
+  border:1px solid #e8cd91;
+  box-shadow:0 3px 9px #0006,inset 0 1px 0 #ffe6b14d!important;
+}
+.v-btn.bg-primary:not(.v-btn--disabled):hover { background:linear-gradient(180deg,#efd4a0,#cca460)!important; }
+.v-btn--variant-outlined {
+  background:rgba(29,25,19,.93)!important;
+  border-color:#a68a53!important;
+  color:#f0d9a7!important;
+}
+.v-btn--variant-outlined:not(.v-btn--disabled):hover { background:#3a3021!important;border-color:#e0c58e!important; }
+.v-btn:focus-visible {outline:2px solid #efd49a!important;outline-offset:3px;}
+.v-btn.v-btn--disabled {opacity:1!important;cursor:not-allowed;color:#b8aa8c!important;background:#3b3429!important;border:1px solid #62543d!important;box-shadow:none!important;}
+.v-btn.v-btn--disabled.v-btn--variant-text {background:transparent!important;border-color:transparent!important;color:#a89b81!important;}
+/* Vuetify's MDI font isn't bundled; draw a simple real dropdown chevron
+   instead of the empty icon box. The SDK owns expansion/keyboard semantics. */
+.v-select__menu-icon::before {
+  content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;
+  transform:rotate(45deg) translate(-1px,-1px);display:block;
+}
+.v-selection-control__input .mdi-checkbox-blank-outline::before,
+.v-selection-control__input .mdi-checkbox-marked::before {
+  content:"";width:17px;height:17px;border:1.5px solid #b7a06f;border-radius:3px;display:block;
+}
+.v-selection-control__input .mdi-checkbox-marked::before {background:#c7a561;}
+.v-selection-control__input .mdi-checkbox-marked::after {
+  content:"";position:absolute;width:5px;height:10px;border-right:2px solid #1e180e;border-bottom:2px solid #1e180e;
+  transform:rotate(45deg) translate(-1px,-1px);
+}
+@media(prefers-reduced-motion:reduce){.v-btn{transition:none!important;}}
+
+/* Dark dialogs should dim, never wash out, the ornate page behind them. */
+.v-dialog .v-overlay__scrim {background:#080604!important;opacity:.73!important;}
+.v-dialog a {color:#e8ca8b;text-decoration:underline;text-underline-offset:3px;}
+.v-dialog a:visited {color:#d8b77b;}
+.v-btn.v-btn--disabled .v-btn__overlay {opacity:0!important;}
+.v-btn.v-btn--disabled .v-btn__content {opacity:1!important;color:#c9bb9d!important;}
+a:focus-visible,button:focus-visible {outline:2px solid #dfc483;outline-offset:3px;}
+.v-dialog a.v-btn {text-decoration:none;}
