@@ -18,6 +18,16 @@ jobs:
         with:
           node-version: '22'
           cache: npm
+      - name: Verify required secrets exist (not used by the preview build)
+        shell: bash
+        env:
+          CHECK_FIREBASE_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+          CHECK_POSTHOG_KEY: ${{ secrets.VITE_POSTHOG_API_KEY }}
+          CHECK_HOSTING_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_AKARAS_HELPER }}
+        run: |
+          test -n "$CHECK_FIREBASE_KEY"
+          test -n "$CHECK_POSTHOG_KEY"
+          test -n "$CHECK_HOSTING_ACCOUNT"
       - run: npm ci
       - run: npm test
       - run: npm audit --audit-level=high
