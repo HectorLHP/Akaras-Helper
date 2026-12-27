@@ -14,25 +14,10 @@
       <v-spacer></v-spacer>
 
       <!-- Donate Button (Triggers the modal) -->
-      <v-btn color="primary" @click="showModal = true">Buy me a coffee</v-btn>
+      <v-btn v-if="!localPreview" color="primary" @click="showModal = true">Buy me a coffee</v-btn>
 
-      <!-- Conditional Buttons based on Authentication -->
-      <template v-if="user">
-        <v-btn text color="secondary" large outlined>
-          Welcome, {{ userEmail }}
-        </v-btn>
-        <v-btn text @click="logout" color="secondary" large outlined>
-          Logout
-        </v-btn>
-      </template>
-      <template v-else>
-        <v-btn @click="goToLogin" color="secondary" large outlined>
-          Login
-        </v-btn>
-        <v-btn @click="goToRegister" color="secondary" large outlined>
-          Register
-        </v-btn>
-      </template>
+      <v-btn v-if="signedIn&&!localPreview" variant="text" size="small" :loading="signingOut" :disabled="signingOut" @click="logout">Sign out</v-btn>
+      <span v-if="localPreview" class="text-caption pr-4">LOCAL PREVIEW</span>
     </v-app-bar>
 
     <!-- PayPal Donation Modal -->
@@ -58,62 +43,65 @@
     </v-dialog>
 
     <!-- Feedback Button -->
-    <feedback-form ref="feedbackForm" />
-    <div class="feedback-button-wrapper">
-      <v-btn @click="openFeedbackForm" class="feedback-button">
-        Give Feedback
-      </v-btn>
-    </div>
+    <feedback-form :local-preview="localPreview" ref="feedbackForm" />
+    <project-about :local-preview="localPreview" ref="projectAbout" @feedback="openFeedbackForm" />
+    <community-roadmap :local-preview="localPreview" ref="communityRoadmap" />
 
-    <!-- Contact Us Text -->
-    <div class="contact-text">Contact us at Akarashelper@gmail.com</div>
-    <footer>
-      <a class="privacy" href="/privacy-policy">Privacy Policy</a> | <a class="tos" href="/terms-and-conditions">Terms of Service</a>
-    </footer>
 
     <v-container fluid>
-      <router-view />
+      <router-view @open-about="openAbout" @open-feedback="openFeedbackForm" @open-roadmap="openRoadmap" />
     </v-container>
+    <footer class="project-footer" aria-label="Project links">
+      <span>AI-maintained with human oversight · Independent, unofficial fan project</span>
+      <nav aria-label="Project information"><button type="button" @click="openAbout">About &amp; changelog</button><button type="button" @click="openRoadmap">Community roadmap</button><button type="button" @click="openFeedbackForm">Give feedback</button><router-link to="/privacy-policy">Privacy Policy</router-link><router-link to="/terms-and-conditions">Terms of Service</router-link><router-link v-if="!signedIn" to="/login">{{localPreview?'Optional account (demo)':'Optional account'}}</router-link></nav>
+      <span v-if="authStatus" role="alert">{{authStatus}}</span>
+      <small>Contact: akarashelper@gmail.com</small>
+      <div v-if="analyticsAvailable" class="analytics-choice" aria-label="Optional analytics preference">
+        <template v-if="analyticsPreference===null"><span>Allow optional, limited page analytics?</span><button type="button" @click="chooseAnalytics('yes')">Allow</button><button type="button" @click="chooseAnalytics('no')">Keep off</button></template>
+        <template v-else><span>Optional analytics: {{ analyticsPreference==='yes'?'allowed':'off' }}</span><button type="button" @click="chooseAnalytics(analyticsPreference==='yes'?'no':'yes')">{{ analyticsPreference==='yes'?'Turn off':'Allow' }}</button></template>
+      </div>
+      <small v-else-if="localPreview">Analytics disabled in local preview.</small>
+    </footer>
   </v-app>
 </template>
 
 <script>
-import { auth } from './auth'; // Ensure the path is correct
-import { getAuth, onAuthStateChanged } from 'firebase/auth';
+import {accountActions} from './auth.js';
 import FeedbackForm from './components/FeedbackForm.vue';
-import posthog from 'posthog-js';
+import ProjectAbout from './components/ProjectAbout.vue';
+import CommunityRoadmap from './components/CommunityRoadmap.vue';
+import {analyticsChoice,telemetryAvailable,setAnalyticsChoice} from './telemetry.js';
+
 
 export default {
-  components: { FeedbackForm },
+  components: { FeedbackForm, ProjectAbout, CommunityRoadmap },
   data() {
     return {
-      user: null, // Holds user object
-      userEmail: null, // Holds user email
+      localPreview: import.meta.env.VITE_LOCAL_PREVIEW === 'true',
+      analyticsAvailable:telemetryAvailable(), analyticsPreference:analyticsChoice(),
+      signedIn:false, signingOut:false, authStatus:'', unsubscribeAuth:null,
       showModal: false, // Controls visibility of the modal
       paypalLink: "https://www.paypal.com/donate/?hosted_button_id=NMP34339FZV9J", // Your PayPal donation link
     };
   },
   methods: {
-    logout() {
-      auth.signOut(); // Sign out the user
+    chooseAnalytics(choice){this.analyticsPreference=setAnalyticsChoice(choice,this.$route.path);},
+    async logout(){
+      if(this.signingOut||this.localPreview)return;
+      this.signingOut=true;this.authStatus='';
+      try{const result=await accountActions.logout();if(!result.ok)this.authStatus=result.message;}
+      finally{this.signingOut=false;}
     },
-    goToLogin() {
-      this.$router.push('/login');
-    },
-    goToRegister() {
-      this.$router.push('/register');
-    },
+    openRoadmap() { this.$refs.communityRoadmap.openDialog(); },
+    openAbout() { this.$refs.projectAbout.openDialog(); },
     openFeedbackForm() {
       this.$refs.feedbackForm.openDialog();      
     },
   },
   created() {
-    const auth = getAuth();
-    onAuthStateChanged(auth, (user) => {
-      this.user = user;
-      this.userEmail = user ? user.email : null;
-    });
+    if (!this.localPreview)this.unsubscribeAuth=accountActions.observe(signedIn=>{this.signedIn=signedIn;});
   },
+  beforeUnmount(){this.unsubscribeAuth?.();},
 };
 </script>
 
@@ -135,7 +123,14 @@ export default {
   padding: 0 !important;
 }
 
-/* Feedback Button Styling */
+/* Project footer */
+.project-footer {background:#100e0c;color:#b8af9f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;padding:18px 16px;font-size:.8rem;position:relative;z-index:1;border-top:1px solid #44392a;}
+.project-footer nav {display:flex;justify-content:center;flex-wrap:wrap;gap:8px 16px;}
+.project-footer a,.project-footer button {color:#e3c483;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:.8rem;}
+.project-footer button:focus-visible {outline:2px solid #e3c483;outline-offset:4px;}
+ .project-footer small {color:#b8af9f;}
+.analytics-choice{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 12px;align-items:center;font-size:.75rem;color:#b8af9f;}
+/* Legacy fixed styles unused */
 .feedback-button-wrapper {
   position: fixed;
   bottom: 20px;

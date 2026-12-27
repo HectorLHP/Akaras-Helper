@@ -6,21 +6,21 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test tests/ring-fit.test.js tests/privacy.test.js tests/account.test.js tests/gauge.test.js tests/affix-slots.test.js tests/numeric-entry.test.js"
   },
   "dependencies": {
     "chart.js": "^4.4.6",
-    "firebase": "^11.0.2",
+    "firebase": "^13.5.1",
     "posthog-js": "^1.194.3",
     "validator": "^13.12.0",
     "vite-plugin-vuetify": "^2.0.4",
     "vue": "^3.5.12",
     "vue-router": "^4.4.5",
-    "vue-speedometer": "^3.0.1",
     "vuetify": "^3.7.4"
   },
   "devDependencies": {
-    "@vitejs/plugin-vue": "^5.2.0",
-    "vite": "^5.4.10"
+    "@vitejs/plugin-vue": "6.1.2",
+    "vite": "7.3.8"
   }
 }

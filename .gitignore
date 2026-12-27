@@ -28,3 +28,12 @@ pnpm-debug.log*
 *.sw?
 
 toDO.txt
+
+# Local artifacts and generated deploy/cache files
+.local-tools/
+.firebase/
+legacy-assets/
+LOCAL-PREVIEW.md
+RELEASE-REVIEW.md
+VOTING-RELEASE-DESIGN.md
+Start Preview.cmd
