@@ -1,0 +1,6 @@
+Cinzel variable font, unmodified.
+Source: https://github.com/google/fonts/tree/main/ofl/cinzel
+Upstream: https://github.com/NDISCOVER/Cinzel
+Copyright 2020 The Cinzel Project Authors.
+Licensed under SIL Open Font License 1.1; see OFL.txt.
+Used as a freely licensed visual analogue, not Diablo's proprietary font.
