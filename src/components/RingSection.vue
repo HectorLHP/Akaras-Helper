@@ -15,8 +15,6 @@
             class="ring-type-dropdown"
             hide-details
           />
-          <v-select :menu-props="{contentClass:'jewelry-field-menu'}" v-model="edition" :items="editionOptions" item-title="title" item-value="value" label="Ruleset" variant="solo" density="comfortable" hide-details class="edition-dropdown" />
-          <v-select :menu-props="{contentClass:'jewelry-field-menu'}" v-model="resistanceMode" :items="resistanceOptions" item-title="title" item-value="value" label="How resistances are entered" variant="solo" density="comfortable" hide-details class="resist-dropdown" />
         </v-col>
       </v-row>
 
@@ -45,7 +43,7 @@
               <CappedNumberField
                 :label="statNames[stat] || stat"
                 v-model="itemStats[stat]"
-                :placeholder="capacity.canEdit(stat)?`Max: ${fieldCap(stat)}`:'No slot'"
+                :placeholder="capacity.canEdit(stat)?`Max: ${fieldCap(stat)}`:''"
                 :disabled="!capacity.canEdit(stat)" :title="capacity.reason(stat)"
                 :max="fieldCap(stat)" min="0"
                 variant="solo"
@@ -63,7 +61,7 @@
               <CappedNumberField
                 :label="statNames[stat] || stat"
                 v-model="itemStats[stat]"
-                :placeholder="capacity.canEdit(stat)?`Max: ${fieldCap(stat)}`:'No slot'"
+                :placeholder="capacity.canEdit(stat)?`Max: ${fieldCap(stat)}`:''"
                 :disabled="!capacity.canEdit(stat)" :title="capacity.reason(stat)"
                 :max="fieldCap(stat)" min="0"
                 variant="solo"
@@ -77,8 +75,7 @@
           <details class="additional-stats">
             <summary>More situational stats</summary>
             <p>{{ recipe ? 'These count toward the four modeled random slots and may affect build fit.' : 'These affect modeled affix counts and may affect build fit, not the traditional core-points rubric.' }}</p>
-            <p v-if="edition==='lod'&&itemStats.lethargyCharges">Lethargy is RotW-only. Clear this entry or switch back.</p>
-            <v-checkbox v-if="edition==='rotw'||itemStats.lethargyCharges" :disabled="!capacity.canEdit('lethargyCharges')" label="Has Sigil: Lethargy charges" v-model="itemStats.lethargyCharges" :true-value="1" :false-value="null" hide-details density="compact" /><CappedNumberField v-for="stat in shownOptionalStats" :key="stat" :label="statNames[stat]" v-model="itemStats[stat]"  :disabled="!capacity.canEdit(stat)" :title="capacity.reason(stat)" :placeholder="capacity.canEdit(stat)?'Max: '+fieldCap(stat):'No slot'" min="0" :max="fieldCap(stat)" variant="solo" density="compact" hide-details class="optional-input" />
+            <v-checkbox :disabled="!capacity.canEdit('lethargyCharges')" label="Has Sigil: Lethargy charges" v-model="itemStats.lethargyCharges" :true-value="1" :false-value="null" hide-details density="compact" /><CappedNumberField v-for="stat in shownOptionalStats" :key="stat" :label="statNames[stat]" v-model="itemStats[stat]"  :disabled="!capacity.canEdit(stat)" :title="capacity.reason(stat)" :placeholder="capacity.canEdit(stat)?'Max: '+fieldCap(stat):''" min="0" :max="fieldCap(stat)" variant="solo" density="compact" hide-details class="optional-input" />
           </details>
         </v-col>
 
@@ -109,7 +106,7 @@
             </template>
             <template v-else>
               <strong>Check your input before scoring.</strong>
-              <p v-if="edition==='rotw'">Check the selected version and modeled affix ranges.</p>
+              <p v-if="edition==='rotw'">Check the modeled affix ranges.</p>
               <p v-for="error in evaluation.errors" :key="error">{{ error }}</p>
             </template>
           </div>
@@ -150,29 +147,20 @@ const ringTypes = [{title:'Rare Ring',value:'rare'},{title:'Blood Ring (Crafted)
 const selectedRingType = ref('rare')
 const recipe=computed(()=>ringRecipes[selectedRingType.value]||null)
 const shownOptionalStats=computed(()=>selectedRingType.value==='caster'?optionalStats.filter(k=>k!=='energy'):optionalStats)
-const edition = ref('rotw')
-const editionOptions = [
-  {title:'Reign of Warlock (3.4)', value:'rotw'},
-  {title:'D2R Lord of Destruction', value:'lod'},
-]
-const resistanceMode = ref('separate')
-const resistanceOptions = [
-  {title:'All-res + separate bonuses', value:'separate'},
-  {title:'Four displayed resistance totals', value:'totals'},
-]
-const fieldCap = stat => ringDisplayMax(stat,selectedRingType.value,resistanceMode.value)
-const capacity=computed(()=>affixCapacity(itemStats,{item:'ring',kind:selectedRingType.value,resistanceMode:resistanceMode.value,edition:edition.value}))
+const edition = 'rotw'
+const resistanceMode = 'separate'
+const fieldCap = stat => ringDisplayMax(stat,selectedRingType.value,resistanceMode)
+const capacity=computed(()=>affixCapacity(itemStats,{item:'ring',kind:selectedRingType.value,resistanceMode:resistanceMode,edition:edition}))
 
 function invalidateResult() {
   evaluatedStats.value={}
   evaluation.value=null
 }
 watch(itemStats,invalidateResult,{deep:true})
-watch([resistanceMode,edition],invalidateResult)
 watch(selectedRingType,invalidateResult)
 function calculateValue() {
   if(selectedRingType.value==="rare"&&!Object.values(itemStats).some(v=>v!==null&&v!==""&&Number(v)!==0)){evaluation.value={ok:false,errors:["Enter at least one modeled stat before calculating."]};evaluatedStats.value={};return}
-  evaluation.value=evaluateRing(itemStats,{kind:selectedRingType.value,resistanceMode:resistanceMode.value,edition:edition.value})
+  evaluation.value=evaluateRing(itemStats,{kind:selectedRingType.value,resistanceMode:resistanceMode,edition:edition})
   evaluatedStats.value=evaluation.value.ok ? evaluation.value.stats : {}
 }
 function clearInputs() {
@@ -248,8 +236,6 @@ h3 {
   #main-row :deep(.results-block) { margin-top:16px !important; padding:4px; }
 }
 .ring-options { gap:12px; align-items:start; }
-.edition-dropdown { max-width:260px; min-width:180px; }
-.resist-dropdown { max-width:300px; min-width:220px; }
 .entry-hint { width:100%; font-size:.82rem; color:#ebdfc8; background:#252019; padding:6px 10px; border-radius:5px; }
 .additional-stats { border:1px solid #655437; border-radius:8px; background:rgba(24,24,24,.94); color:#ece7dd; padding:12px; margin-top:10px; }
 .additional-stats summary { cursor:pointer; color:#e3c483; font-weight:600; }
@@ -258,7 +244,7 @@ h3 {
 .audit-panel { border:1px solid #655437; border-radius:8px; padding:12px; margin-top:14px; background:rgba(24,24,24,.94); color:#ece7dd; font-size:.8rem; text-align:left; width:100%; }
 .audit-panel p { margin:7px 0; }
 .audit-panel strong { color:#e3c483; }
-@media(max-width:600px){ .ring-options { flex-direction:column !important; flex-wrap:nowrap!important; } .ring-type-dropdown,.edition-dropdown,.resist-dropdown { max-width:100%; width:100%; } }
+@media(max-width:600px){ .ring-options { flex-direction:column !important; flex-wrap:nowrap!important; } .ring-type-dropdown { max-width:100%; width:100%; } }
 .recipe-note { border:1px solid #655437; background:rgba(25,22,18,.95); padding:10px; color:#d9c9aa; font-size:.79rem; border-radius:7px; margin-bottom:12px; }
 .recipe-note strong { color:#e3a76b; }
 .recipe-note p { margin:6px 0; line-height:1.4; }

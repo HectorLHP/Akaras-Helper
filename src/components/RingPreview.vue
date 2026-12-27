@@ -1,6 +1,6 @@
 <template>
   <section class="preview-shell" :aria-label="itemKind === 'amulet' ? 'Live amulet preview' : 'Live ring preview'" :data-testid="itemKind + '-preview'">
-    <div class="preview-top"><span>Live item preview</span><span class="preview-status">UNVERIFIED</span></div>
+    <div class="preview-top"><span>Live item preview</span></div>
     <div class="item-tooltip" :class="{crafted: itemKind === 'amulet' ? amuletKind === 'caster' : ringKind !== 'rare'}">
       <h3>{{ itemKind === 'amulet' ? (amuletKind === 'caster' ? 'Crafted Amulet' : 'Rare Amulet') : (ringKind === 'blood' ? 'Blood Ring' : ringKind === 'caster' ? 'Caster Ring' : 'Rare Ring') }}</h3>
       <p class="item-type">{{ itemKind === 'amulet' ? 'Amulet' : 'Ring' }}</p>
@@ -15,7 +15,7 @@
       <span class="preview-warning" data-testid="preview-warning">Check values before scoring.</span>
       One or more entered values do not match the selected modeled item rules.
     </div>
-    <p v-else class="preview-note">Only entered stats. Required level is a modeled lower bound, not a verified item.</p>
+    <p v-else-if="hasInput" class="preview-note">Required level is estimated from the entered stats.</p>
   </section>
 </template>
 <script setup>
@@ -43,7 +43,6 @@ const validation=computed(()=>props.itemKind === 'amulet' ? evaluateAmulet(props
 }
 .preview-shell { width:100%; max-width:350px; margin:0 auto 14px; text-align:center; min-width:0; }
 .preview-top { display:flex; align-items:center; justify-content:space-between; gap:6px; color:#d8c7a8; font-size:.75rem; font-weight:600; padding:4px 7px; margin-bottom:4px; background:rgba(13,12,10,.94); }
-.preview-status { font-size:.59rem; letter-spacing:.1em; color:#a99c86; }
 .item-tooltip {
   width:100%; color:#e9e4d7; background:#080808; border:1px solid #615644;
   padding:13px 12px 14px; box-shadow:0 2px 10px rgba(0,0,0,.65);
