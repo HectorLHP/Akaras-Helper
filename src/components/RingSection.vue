@@ -130,6 +130,7 @@
 
 <script setup>
 import { ref, reactive, computed, watch } from 'vue'
+import {captureFeature} from '../telemetry.js'
 import Speedometer from './vue-speedometer.vue'
 import RingFitPanel from './RingFitPanel.vue'
 import RingPreview from './RingPreview.vue'
@@ -157,11 +158,12 @@ function invalidateResult() {
   evaluation.value=null
 }
 watch(itemStats,invalidateResult,{deep:true})
-watch(selectedRingType,invalidateResult)
+watch(selectedRingType,kind=>{invalidateResult();captureFeature('calculator_type_selected',{calculator:'ring',item_kind:kind})})
 function calculateValue() {
-  if(selectedRingType.value==="rare"&&!Object.values(itemStats).some(v=>v!==null&&v!==""&&Number(v)!==0)){evaluation.value={ok:false,errors:["Enter at least one modeled stat before calculating."]};evaluatedStats.value={};return}
+  if(selectedRingType.value==="rare"&&!Object.values(itemStats).some(v=>v!==null&&v!==""&&Number(v)!==0)){evaluation.value={ok:false,errors:["Enter at least one modeled stat before calculating."]};evaluatedStats.value={};captureFeature('calculator_calculated',{calculator:'ring',item_kind:selectedRingType.value,valid:false});return}
   evaluation.value=evaluateRing(itemStats,{kind:selectedRingType.value,resistanceMode:resistanceMode,edition:edition})
   evaluatedStats.value=evaluation.value.ok ? evaluation.value.stats : {}
+  captureFeature('calculator_calculated',{calculator:'ring',item_kind:selectedRingType.value,valid:evaluation.value.ok})
 }
 function clearInputs() {
   Object.keys(itemStats).forEach(stat=>itemStats[stat]=null)

@@ -76,11 +76,20 @@
         <p class="byte-status" aria-live="polite" role="status" data-testid="byte-status">{{message}}</p>
         <v-btn v-if="feeds<maxFeeds" ref="feedButton" color="primary" block class="feed-action" @click="feed" data-testid="feed-byte">{{feeds?'Feed another byte':'Feed a byte'}}</v-btn>
         <v-btn v-else ref="digestButton" color="secondary" variant="outlined" block class="feed-action" @click="digest" data-testid="digest-byte">Let them digest</v-btn>
+        <div class="community-counter" data-testid="community-byte-counter" aria-label="Community byte counter">
+          <span>{{ counter.demo ? 'Preview bytes (demo)' : 'Bytes fed by the community' }}</span>
+          <strong v-if="counter.total!==null" class="clicker-digits" :aria-label="visibleTotal.toLocaleString('en-US')">
+            <span v-for="(digit,index) in digits" :key="index" aria-hidden="true">{{ digit }}</span>
+          </strong>
+          <strong v-else>—</strong>
+          <small v-if="counter.unavailable">Counter temporarily unavailable. Snacks still work!</small>
+          <small v-else-if="counter.pending||counter.busy">Saving snacks…</small>
+        </div>
         <div class="support-divider"></div>
         <section class="support-area" aria-label="Optional project support">
           <p class="support-label">Optional real-world support</p>
           <p>Donations help keep Akara's Helper running. Feeding bytes is free and doesn't make a payment.</p>
-          <v-btn :href="paypalLink" target="_blank" rel="noopener noreferrer" color="secondary" variant="outlined" size="small" class="donate-link">Donate via PayPal</v-btn>
+          <v-btn :href="paypalLink" target="_blank" rel="noopener noreferrer" color="secondary" variant="outlined" size="small" class="donate-link" @click="captureFeature('support_link_clicked')">Donate via PayPal</v-btn>
         </section>
       </v-card-text>
       <v-card-actions><v-spacer/><v-btn variant="text" @click="open=false">Close</v-btn></v-card-actions>
@@ -88,11 +97,24 @@
   </v-dialog>
 </template>
 <script setup>
-import {computed,ref,watch,nextTick} from 'vue'
+import {computed,ref,watch,nextTick,onBeforeUnmount} from 'vue'
+import {createByteCounter} from '../byteCounter.js'
+import {counterAdapter} from '../byteCounterAdapter.js'
+import {captureFeature} from '../telemetry.js'
 const props=defineProps({modelValue:Boolean,paypalLink:{type:String,required:true}})
 const emit=defineEmits(['update:modelValue'])
 const open=computed({get:()=>props.modelValue,set:value=>emit('update:modelValue',value)})
 const feeds=ref(0),feedButton=ref(null),digestButton=ref(null)
+const counter=ref({total:null,pending:0,inFlight:0,busy:false,unavailable:false,demo:counterAdapter.demo})
+const visibleTotal=computed(()=>(counter.value.total??0)+counter.value.pending+counter.value.inFlight)
+const digits=computed(()=>String(visibleTotal.value).padStart(6,'0').split(''))
+const tally=createByteCounter({adapter:counterAdapter,changed:value=>counter.value=value})
+onBeforeUnmount(()=>tally.dispose())
+let analyticsFeeds=0
+const reportFeeds=()=>{
+ if(analyticsFeeds)captureFeature('byte_mascot_fed',{count:analyticsFeeds})
+ analyticsFeeds=0
+}
 const maxFeeds=100
 const split=computed(()=>feeds.value===maxFeeds)
 const face=computed(()=>{
@@ -126,13 +148,15 @@ const message=computed(()=>milestones[feeds.value]??ranges[face.value][feeds.val
 const feed=()=>{
  if(feeds.value>=maxFeeds)return
  feeds.value++
- if(feeds.value===maxFeeds)nextTick(()=>digestButton.value?.$el?.focus())
+ tally.add()
+ if(analyticsFeeds<100)analyticsFeeds++
+ if(feeds.value===maxFeeds){reportFeeds();captureFeature('byte_mascot_split');nextTick(()=>digestButton.value?.$el?.focus())}
 }
 const digest=()=>{
  feeds.value=0
  nextTick(()=>feedButton.value?.$el?.focus())
 }
-watch(()=>props.modelValue,value=>{if(!value)feeds.value=0})
+watch(()=>props.modelValue,value=>{if(value){void tally.refresh();captureFeature('byte_mascot_opened')}else{reportFeeds();feeds.value=0}})
 </script>
 <style scoped>
 .byte-card{background:#201d18;color:#e9ddc8;border:1px solid #8b7144;border-radius:12px;box-shadow:0 15px 45px #0008;}
@@ -154,6 +178,11 @@ watch(()=>props.modelValue,value=>{if(!value)feeds.value=0})
 .stuffed .pixel-ai{filter:drop-shadow(0 4px 3px #0008) drop-shadow(0 0 8px #bb794833);}
 .byte-status{min-height:23px;margin:3px 0 10px;color:#e6c888;font-size:.88rem;font-weight:600;}
 .feed-action{max-width:300px;margin:0 auto;min-height:43px;}
+.community-counter{max-width:300px;margin:13px auto 0;padding:9px 12px;border:1px solid #5f4b30;border-radius:7px;background:#181610;display:grid;gap:2px;color:#d3bf97;font-size:.73rem;}
+.community-counter strong{font-variant-numeric:tabular-nums;color:#f5d998;font-size:1.3rem;line-height:1.25;}
+.clicker-digits{display:flex;justify-content:center;gap:2px;margin:3px auto 2px;padding:5px 8px;background:#080807;border:1px solid #927e54;border-radius:5px;box-shadow:inset 0 1px 9px #000,0 1px 3px #0007;max-width:100%;flex-wrap:wrap;}
+.clicker-digits span{font-family:ui-monospace,Consolas,monospace;color:#f6e2b5;min-width:.78em;padding:2px 3px;line-height:1.15;border:1px solid #3c3426;border-radius:2px;background:linear-gradient(#2e2921 49%,#080807 50%,#27231d 52%);text-shadow:0 1px 2px #000;}
+.community-counter small{color:#c7bba5;font-size:.68rem;}
 .support-divider{height:1px;background:linear-gradient(90deg,transparent,#695438,transparent);margin:19px 0 15px;}
 .support-area{font-size:.8rem;color:#c7bba5;line-height:1.5;}
 .support-label{font-weight:700;color:#e6cc97;margin-bottom:6px;}
