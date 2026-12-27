@@ -6,15 +6,14 @@
         <v-btn variant="outlined" color="primary" @click="$router.push('/rings')">Ring calculator</v-btn>
       </header>
       <div class="amulet-options">
-        <v-select v-model="edition" :items="editionOptions" item-title="title" item-value="value" label="Ruleset" variant="solo" hide-details density="comfortable" />
-        <v-select v-model="kind" :items="kindOptions" item-title="title" item-value="value" label="Amulet type" variant="solo" hide-details density="comfortable" />
-        <v-select v-model="resistanceMode" :items="resistanceOptions" item-title="title" item-value="value" label="Resistance entry" variant="solo" hide-details density="comfortable" />
+        <v-select :menu-props="{contentClass:'jewelry-field-menu'}" v-model="edition" :items="editionOptions" item-title="title" item-value="value" label="Ruleset" variant="solo" hide-details density="comfortable" />
+        <v-select :menu-props="{contentClass:'jewelry-field-menu'}" v-model="kind" :items="kindOptions" item-title="title" item-value="value" label="Amulet type" variant="solo" hide-details density="comfortable" />
+        <v-select :menu-props="{contentClass:'jewelry-field-menu'}" v-model="resistanceMode" :items="resistanceOptions" item-title="title" item-value="value" label="Resistance entry" variant="solo" hide-details density="comfortable" />
       </div>
-      <p class="scope-note">{{ edition==='rotw'?'RotW patch 3.4 / Season 16':'D2R Lord of Destruction' }}: modeled ordinary rare and Caster crafted affixes; other craft types are not modeled.</p>
       <div class="amulet-grid">
         <section class="input-panel" aria-label="Amulet stats">
           <h2>1. Enter item stats</h2>
-          <v-select v-model="skill" :items="availableSkills" :disabled="!capacity.canEdit('skillBonus')" item-title="title" item-value="value" label="Skill bonus" variant="solo" density="compact" hide-details />
+          <v-select :menu-props="{contentClass:'jewelry-field-menu'}" v-model="skill" :items="availableSkills" :disabled="!capacity.canEdit('skillBonus')" item-title="title" item-value="value" label="Skill bonus" variant="solo" density="compact" hide-details />
           <CappedNumberField label="Skill levels" v-model="stats.skillLevels" :disabled="!capacity.canEdit('skillLevels')" :title="capacity.reason('skillLevels')" min="0" max="2" placeholder="+1 or +2" variant="solo" density="compact" hide-details />
           <p class="sub-note">Class skill levels cover that class; a tab covers its tree. +All Skills is different and does not naturally roll here.</p>
           <p class="sub-note craft-hint" v-if="kind==='caster'">Enter the totals printed in-game: FCR 5–10 or 15–20, mana including the fixed +10–20, and regeneration 4–10%. We separate fixed bonuses from random affixes.</p>
@@ -24,7 +23,6 @@
           </div>
           <p v-if="kind==='rare'&&stats.manaRegen" class="sub-note craft-hint">Mana regeneration is retained from Caster. Clear it or switch back.</p>
           <p v-if="edition==='lod'&&skill.startsWith('Warlock:')" class="sub-note craft-hint">Warlock skills require RotW. Choose another skill or switch back.</p>
-          <p class="sub-note">{{ resistanceMode==='separate'?'Add All Res and any independent bonuses, not already-combined totals.':'Enter all four displayed totals. All Res is optional if you know its exact contribution.' }}</p>
           <details class="extra"><summary>More situational stats</summary>
             <div class="field-grid">
               <CappedNumberField v-for="key in extraFields" :key="key" :label="fieldNames[key]" v-model="stats[key]" :disabled="!capacity.canEdit(key)" :title="capacity.reason(key)" min="0" :max="maxFor(key)" :placeholder="capacity.canEdit(key)?'Max: '+maxFor(key):'No slot'" variant="solo" density="compact" hide-details />
@@ -66,7 +64,7 @@
             <details open class="breakpoint">
               <summary>Check your actual FCR</summary>
               <p class="sub-note">Enter total FCR without the amulet being replaced. Cast speed changes only at a breakpoint; it is not attack speed.</p>
-              <v-select v-model="group" :items="castOptions" item-title="title" item-value="value" label="Class / casting skill" variant="outlined" density="compact" theme="dark" hide-details />
+              <v-select :menu-props="{contentClass:'jewelry-field-menu'}" v-model="group" :items="castOptions" item-title="title" item-value="value" label="Class / casting skill" variant="outlined" density="compact" theme="dark" hide-details />
               <v-text-field label="FCR without this amulet (%)" v-model="otherFcr" type="number" min="0" variant="outlined" density="compact" theme="dark" hide-details />
               <p v-if="comparison" class="gold" data-testid="amulet-breakpoint">{{ comparison.before }}% → {{ comparison.after }}% FCR. {{ comparison.crossed?'Crosses the '+comparison.to+'% breakpoint.':'No casting-speed breakpoint crossed.' }} <template v-if="comparison.next!==null">Next: {{ comparison.next }}%.</template></p>
             </details>
@@ -131,8 +129,7 @@ function reset(){
 .amulet-header p {font-size:.9rem;}
 .eyebrow { color:#e3c483; font-size:.72rem!important; text-transform:uppercase; letter-spacing:.11em; font-weight:700; margin-bottom:5px;}
 .amulet-options {display:grid;grid-template-columns:repeat(3,minmax(0,340px)); gap:12px;}
-.scope-note {color:#d2c4a9;font-size:.8rem;padding:10px 0 15px;}
-.amulet-grid {display:grid;grid-template-columns:minmax(315px,1fr) minmax(290px,.85fr) minmax(320px,1.1fr);gap:16px;align-items:start;}
+.amulet-grid {margin-top:16px;display:grid;grid-template-columns:minmax(315px,1fr) minmax(290px,.85fr) minmax(320px,1.1fr);gap:16px;align-items:start;}
 .input-panel,.fit-panel,.audit { background:rgba(24,22,19,.97); border:1px solid #655437; border-radius:10px; padding:15px; min-width:0; }
 .input-panel h2,.fit-panel h2 {font-size:1.22rem;color:#f1e4cc;margin:0 0 12px;}
 .input-panel :deep(.v-input) {margin-bottom:8px;}
@@ -153,4 +150,24 @@ function reset(){
 .sources a {display:block;color:#e3c483;font-size:.78rem;margin-top:4px;}
 @media(max-width:1149px){.amulet-grid {grid-template-columns:1fr 1fr}.fit-panel {grid-column:1/-1;}}
 @media(max-width:640px){.amulet-app{padding:80px 12px 90px}.amulet-header{align-items:start;flex-direction:column;}.amulet-options,.amulet-grid{grid-template-columns:1fr;}.fit-panel{grid-column:auto;}.input-panel,.fit-panel,.audit{padding:12px;}}
+
+/* Warm, readable controls that leave the artwork visible around them. */
+:deep(.v-field) {
+  background:rgba(27,24,20,.94)!important;
+  color:#f2e4c8!important;
+  border:1px solid #76613d!important;
+  border-radius:6px;
+  box-shadow:0 2px 6px #0005!important;
+}
+:deep(.v-field__overlay) { opacity:0!important; }
+:deep(.v-field .v-label) { color:#dfc99c!important; opacity:1!important; }
+:deep(.v-field__input), :deep(.v-field input), :deep(.v-select__selection-text) { color:#f5e9d2!important; }
+:deep(.v-field input::placeholder) { color:#b9aa90!important; opacity:1; }
+:deep(.v-field .v-icon) { color:#c9b37e!important; }
+:deep(.v-field--focused) { border-color:#e3c483!important; box-shadow:0 0 0 2px #c2a36045!important; }
+:deep(.v-field--error) { border-color:#e19b85!important; }
+:deep(.v-input--disabled .v-field) { background:#38332b!important; border-color:#5b5141!important; color:#b6ac9a!important; opacity:1!important; }
+:deep(.v-input--disabled .v-field input), :deep(.v-input--disabled .v-field .v-label) { color:#b6ac9a!important; opacity:1!important; }
+:global(.jewelry-field-menu .v-list) { background:#262119!important; color:#f2e4c8!important; border:1px solid #76613d; }
+:global(.jewelry-field-menu .v-list-item--active) { color:#f2d591!important; background:#413622!important; }
 </style>

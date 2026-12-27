@@ -1,11 +1,12 @@
 <template>
   <v-app id="ringApp">
     <v-container id="container" class="d-flex flex-column justify-center" fluid>
+      <h1 class="ring-sr-title">Ring calculator</h1>
       <!-- Dropdown for Ring Type -->
 
       <v-row id="ring-type-row">
-        <v-col cols="12" class="ring-options d-flex flex-row flex-wrap mt-12">
-          <v-select
+        <v-col cols="12" class="ring-options d-flex flex-row flex-wrap">
+          <v-select :menu-props="{contentClass:'jewelry-field-menu'}"
             v-model="selectedRingType"
             :items="ringTypes" item-title="title" item-value="value"
             label="Select Ring Type"
@@ -13,9 +14,8 @@
             class="ring-type-dropdown"
             hide-details
           />
-          <v-select v-model="edition" :items="editionOptions" item-title="title" item-value="value" label="Ruleset" variant="solo" density="compact" hide-details class="edition-dropdown" />
-          <v-select v-model="resistanceMode" :items="resistanceOptions" item-title="title" item-value="value" label="How resistances are entered" variant="solo" density="compact" hide-details class="resist-dropdown" />
-          <p class="entry-hint">{{ edition==='rotw'?'RotW patch 3.4 / Season 16':'D2R Lord of Destruction' }}. </p><p class="entry-hint">{{ resistanceMode === 'separate' ? 'Enter separate resistance bonuses, not totals including all resistances.' : 'Enter all four displayed totals (0 if absent). Optionally enter known All Res; otherwise the calculator infers legal overlap.' }}</p>
+          <v-select :menu-props="{contentClass:'jewelry-field-menu'}" v-model="edition" :items="editionOptions" item-title="title" item-value="value" label="Ruleset" variant="solo" density="compact" hide-details class="edition-dropdown" />
+          <v-select :menu-props="{contentClass:'jewelry-field-menu'}" v-model="resistanceMode" :items="resistanceOptions" item-title="title" item-value="value" label="How resistances are entered" variant="solo" density="compact" hide-details class="resist-dropdown" />
         </v-col>
       </v-row>
 
@@ -185,18 +185,26 @@ function clearInputs() {
 :deep(.v-input--disabled .v-field input){color:#bcb09b!important;}
 
 #ringApp {
-  background-image: url('/images/background5.png'); /* Make sure the image path is correct */
-  background-size: cover; /* Ensures the image covers the entire area */
-  background-position: center center; /* Center the background image */
-  background-repeat: no-repeat; /* Prevent the image from repeating */
-  min-height: 100vh; /* Ensure it covers at least the full viewport height */
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  overflow: visible;
-  padding: 30px 30px 100px;
+  /* Anchor the original artwork below the app bar. Its title stays in a
+     reserved header region instead of shifting as results grow. */
+  background-color:#1b1916;
+  background-image:url('/images/background5.png');
+  background-size:auto max(100vh,57.143vw);
+  background-position:center 64px;
+  background-repeat:no-repeat;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  overflow:visible;
+  padding:calc(64px + max(24vh,13.715vw) + 18px) 30px 100px;
 }
+#container {
+  max-width:1480px;
+  background:transparent;
+  padding:12px 18px 22px;
+}
+.ring-sr-title { position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0; }
 .title-image {
   max-width: 100%; /* Ensure the image fits within its container */
   height: 100px; /* Maintain aspect ratio */
@@ -212,7 +220,8 @@ function clearInputs() {
 
 h3 {
   margin-bottom: 5px;
-  color: rgb(232, 222, 222);
+  color:#f0dfbd;
+  text-shadow:0 1px 3px #000,0 0 5px #000;
 }
 
 .stat-input {
@@ -236,7 +245,8 @@ h3 {
   .points-info { grid-column:1 / -1; }
 }
 @media (max-width: 600px) {
-  #ringApp { padding-left:12px; padding-right:12px; }
+  #ringApp { background-size:1200px auto; padding:240px 12px 100px; }
+  #container { padding:12px 9px 16px; }
   #main-row { margin:0; }
   .input-columns { padding:4px; }
   .fit-column { padding:4px; }
@@ -253,11 +263,31 @@ h3 {
 .audit-panel { border:1px solid #655437; border-radius:8px; padding:12px; margin-top:14px; background:rgba(24,24,24,.94); color:#ece7dd; font-size:.8rem; text-align:left; width:100%; }
 .audit-panel p { margin:7px 0; }
 .audit-panel strong { color:#e3c483; }
-@media(max-width:600px){ .ring-options { flex-direction:column !important; } .edition-dropdown,.resist-dropdown { max-width:100%; width:100%; } }
+@media(max-width:600px){ .ring-options { flex-direction:column !important; flex-wrap:nowrap!important; } .ring-type-dropdown,.edition-dropdown,.resist-dropdown { max-width:100%; width:100%; } }
 .recipe-note { border:1px solid #655437; background:rgba(25,22,18,.95); padding:10px; color:#d9c9aa; font-size:.79rem; border-radius:7px; margin-bottom:12px; }
 .recipe-note strong { color:#e3a76b; }
 .recipe-note p { margin:6px 0; line-height:1.4; }
 .craft-required {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
 .craft-split { padding:7px; border:1px solid #594733; background:#292019; border-radius:5px; }
 .craft-split p { margin:4px 0; }
+
+/* Warm, readable controls that leave the artwork visible around them. */
+:deep(.v-field) {
+  background:rgba(27,24,20,.94)!important;
+  color:#f2e4c8!important;
+  border:1px solid #76613d!important;
+  border-radius:6px;
+  box-shadow:0 2px 6px #0005!important;
+}
+:deep(.v-field__overlay) { opacity:0!important; }
+:deep(.v-field .v-label) { color:#dfc99c!important; opacity:1!important; }
+:deep(.v-field__input), :deep(.v-field input), :deep(.v-select__selection-text) { color:#f5e9d2!important; }
+:deep(.v-field input::placeholder) { color:#b9aa90!important; opacity:1; }
+:deep(.v-field .v-icon) { color:#c9b37e!important; }
+:deep(.v-field--focused) { border-color:#e3c483!important; box-shadow:0 0 0 2px #c2a36045!important; }
+:deep(.v-field--error) { border-color:#e19b85!important; }
+:deep(.v-input--disabled .v-field) { background:#38332b!important; border-color:#5b5141!important; color:#b6ac9a!important; opacity:1!important; }
+:deep(.v-input--disabled .v-field input), :deep(.v-input--disabled .v-field .v-label) { color:#b6ac9a!important; opacity:1!important; }
+:global(.jewelry-field-menu .v-list) { background:#262119!important; color:#f2e4c8!important; border:1px solid #76613d; }
+:global(.jewelry-field-menu .v-list-item--active) { color:#f2d591!important; background:#413622!important; }
 </style>
