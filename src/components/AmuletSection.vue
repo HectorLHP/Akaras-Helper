@@ -6,26 +6,23 @@
         <v-btn variant="outlined" color="primary" @click="$router.push('/rings')">Ring calculator</v-btn>
       </header>
       <div class="amulet-options">
-        <v-select :menu-props="{contentClass:'jewelry-field-menu'}" v-model="edition" :items="editionOptions" item-title="title" item-value="value" label="Ruleset" variant="solo" hide-details density="comfortable" />
         <v-select :menu-props="{contentClass:'jewelry-field-menu'}" v-model="kind" :items="kindOptions" item-title="title" item-value="value" label="Amulet type" variant="solo" hide-details density="comfortable" />
-        <v-select :menu-props="{contentClass:'jewelry-field-menu'}" v-model="resistanceMode" :items="resistanceOptions" item-title="title" item-value="value" label="Resistance entry" variant="solo" hide-details density="comfortable" />
       </div>
       <div class="amulet-grid">
         <section class="input-panel" aria-label="Amulet stats">
           <h2>1. Enter item stats</h2>
           <v-select :menu-props="{contentClass:'jewelry-field-menu'}" v-model="skill" :items="availableSkills" :disabled="!capacity.canEdit('skillBonus')" item-title="title" item-value="value" label="Skill bonus" variant="solo" density="compact" hide-details />
-          <CappedNumberField label="Skill levels" v-model="stats.skillLevels" :disabled="!capacity.canEdit('skillLevels')" :title="capacity.reason('skillLevels')" min="0" max="2" placeholder="+1 or +2" variant="solo" density="compact" hide-details />
+          <CappedNumberField label="Skill levels" v-model="stats.skillLevels" :disabled="!capacity.canEdit('skillLevels')" :title="capacity.reason('skillLevels')" min="0" max="2" :placeholder="capacity.canEdit('skillLevels')?'+1 or +2':''" variant="solo" density="compact" hide-details />
           <p class="sub-note">Class skill levels cover that class; a tab covers its tree. +All Skills is different and does not naturally roll here.</p>
           <p class="sub-note craft-hint" v-if="kind==='caster'">Enter the totals printed in-game: FCR 5–10 or 15–20, mana including the fixed +10–20, and regeneration 4–10%. We separate fixed bonuses from random affixes.</p>
           <div class="field-grid">
-            <CappedNumberField v-for="key in mainFields" :key="key" :label="fieldNames[key]" v-model="stats[key]" :disabled="!capacity.canEdit(key)" :title="capacity.reason(key)" min="0" :max="maxFor(key)" :placeholder="capacity.canEdit(key)?'Max: '+maxFor(key):'No slot'" variant="solo" density="compact" hide-details />
+            <CappedNumberField v-for="key in mainFields" :key="key" :label="fieldNames[key]" v-model="stats[key]" :disabled="!capacity.canEdit(key)" :title="capacity.reason(key)" min="0" :max="maxFor(key)" :placeholder="capacity.canEdit(key)?'Max: '+maxFor(key):''" variant="solo" density="compact" hide-details />
             <CappedNumberField v-if="kind==='caster'||(stats.manaRegen!=null&&stats.manaRegen!=='')" label="Mana Regeneration" v-model="stats.manaRegen" min="4" :max="kind==='caster'?10:0" variant="solo" density="compact" hide-details />
           </div>
           <p v-if="kind==='rare'&&stats.manaRegen" class="sub-note craft-hint">Mana regeneration is retained from Caster. Clear it or switch back.</p>
-          <p v-if="edition==='lod'&&skill.startsWith('Warlock:')" class="sub-note craft-hint">Warlock skills require RotW. Choose another skill or switch back.</p>
           <details class="extra"><summary>More situational stats</summary>
             <div class="field-grid">
-              <CappedNumberField v-for="key in extraFields" :key="key" :label="fieldNames[key]" v-model="stats[key]" :disabled="!capacity.canEdit(key)" :title="capacity.reason(key)" min="0" :max="maxFor(key)" :placeholder="capacity.canEdit(key)?'Max: '+maxFor(key):'No slot'" variant="solo" density="compact" hide-details />
+              <CappedNumberField v-for="key in extraFields" :key="key" :label="fieldNames[key]" v-model="stats[key]" :disabled="!capacity.canEdit(key)" :title="capacity.reason(key)" min="0" :max="maxFor(key)" :placeholder="capacity.canEdit(key)?'Max: '+maxFor(key):''" variant="solo" density="compact" hide-details />
             </div>
           </details>
         </section>
@@ -87,28 +84,26 @@ import { reactive, ref, computed, watch } from 'vue'
 import RingPreview from './RingPreview.vue'
 import CappedNumberField from './CappedNumberField.vue'
 import {affixCapacity} from './affixCapacity.js'
-import { skillOptions, rotwSkillOptions, fieldNames, rareCaps, mainFields, extraFields, amuletDisplayMax, evaluateAmulet, assessAmulet, amuletBreakpointComparison } from './amuletLogic.js'
+import { rotwSkillOptions, fieldNames, rareCaps, mainFields, extraFields, amuletDisplayMax, evaluateAmulet, assessAmulet, amuletBreakpointComparison } from './amuletLogic.js'
 import { breakpointOptions } from './ringFit.js'
-const edition=ref('rotw')
-const editionOptions=[{title:'Reign of Warlock (3.4)',value:'rotw'},{title:'D2R Lord of Destruction',value:'lod'}]
+const edition='rotw'
+const resistanceMode='separate'
 
-const kind=ref('rare'), resistanceMode=ref('separate'), skill=ref('none')
-const availableSkills=computed(()=>edition.value==='rotw'?rotwSkillOptions:skill.value.startsWith('Warlock:')?[...skillOptions,{title:'Current Warlock bonus (RotW only)',value:skill.value}]:skillOptions)
+const kind=ref('rare'), skill=ref('none')
+const availableSkills=rotwSkillOptions
 const stats=reactive(Object.fromEntries(Object.keys(rareCaps).map(k=>[k,null])))
 const result=ref(null), group=ref(null), otherFcr=ref('')
 const kindOptions=[{title:'Rare amulet',value:'rare'},{title:'Crafted Caster amulet',value:'caster'}]
-const resistanceOptions=[{title:'All Res + separate bonuses',value:'separate'},{title:'Four displayed resistance totals',value:'totals'}]
-const castOptions=computed(()=>breakpointOptions.map(p=>edition.value==='lod'&&p.value==='pala-necro-lock'?{...p,title:'Paladin / Necromancer'}:p))
+const castOptions=breakpointOptions
 const fits=computed(()=>assessAmulet(result.value))
 const comparison=computed(()=>amuletBreakpointComparison(group.value,otherFcr.value,result.value))
-const maxFor=k=>amuletDisplayMax(k,kind.value,resistanceMode.value)
-const capacity=computed(()=>affixCapacity(stats,{item:'amulet',kind:kind.value,resistanceMode:resistanceMode.value,edition:edition.value,skill:skill.value}))
+const maxFor=k=>amuletDisplayMax(k,kind.value,resistanceMode)
+const capacity=computed(()=>affixCapacity(stats,{item:'amulet',kind:kind.value,resistanceMode:resistanceMode,edition:edition,skill:skill.value}))
 function invalidate(){result.value=null}
 watch(stats,invalidate,{deep:true})
-watch([kind,resistanceMode,skill,edition],invalidate)
-watch(edition,()=>{group.value=null})
+watch([kind,skill],invalidate)
 function calculate(){
-  result.value=evaluateAmulet(stats,{kind:kind.value,resistanceMode:resistanceMode.value,skill:skill.value,edition:edition.value})
+  result.value=evaluateAmulet(stats,{kind:kind.value,resistanceMode:resistanceMode,skill:skill.value,edition:edition})
   if(result.value.ok)group.value=fits.value[0]?.group||null
 }
 function reset(){
@@ -128,7 +123,7 @@ function reset(){
 .amulet-header h1 {font-size:1.9rem;color:#f2ddac;line-height:1.25;}
 .amulet-header p {font-size:.9rem;}
 .eyebrow { color:#e3c483; font-size:.72rem!important; text-transform:uppercase; letter-spacing:.11em; font-weight:700; margin-bottom:5px;}
-.amulet-options {display:grid;grid-template-columns:repeat(3,minmax(0,340px)); gap:12px;}
+.amulet-options {display:grid;grid-template-columns:minmax(0,340px); gap:12px;}
 .amulet-grid {margin-top:16px;display:grid;grid-template-columns:minmax(315px,1fr) minmax(290px,.85fr) minmax(320px,1.1fr);gap:16px;align-items:start;}
 .input-panel,.fit-panel,.audit { background:rgba(24,22,19,.97); border:1px solid #655437; border-radius:10px; padding:15px; min-width:0; }
 .input-panel h2,.fit-panel h2 {font-size:1.22rem;color:#f1e4cc;margin:0 0 12px;}
@@ -168,6 +163,7 @@ function reset(){
 :deep(.v-field--error) { border-color:#e19b85!important; }
 :deep(.v-input--disabled .v-field) { background:#38332b!important; border-color:#5b5141!important; color:#b6ac9a!important; opacity:1!important; }
 :deep(.v-input--disabled .v-field input), :deep(.v-input--disabled .v-field .v-label) { color:#b6ac9a!important; opacity:1!important; }
+:deep(.v-select.v-input--disabled .v-field input) { opacity:0!important; }
 :global(.jewelry-field-menu .v-list) { background:#262119!important; color:#f2e4c8!important; border:1px solid #76613d; }
 :global(.jewelry-field-menu .v-list-item--active) { color:#f2d591!important; background:#413622!important; }
 </style>
