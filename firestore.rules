@@ -1,7 +1,23 @@
+// Only the anonymous public byte counter permits a narrowly bounded update.
 rules_version = '2';
-
 service cloud.firestore {
   match /databases/{database}/documents {
+    match /publicCounters/byteMascot {
+      allow get: if resource.data.keys().hasOnly(['total','updatedAt']);
+      allow list, create, delete: if false;
+      allow update: if request.auth == null
+        && request.resource.data.keys().hasOnly(['total','updatedAt'])
+        && request.resource.data.keys().hasAll(['total','updatedAt'])
+        && resource.data.total is int
+        && request.resource.data.total is int
+        && request.resource.data.total > resource.data.total
+        && request.resource.data.total <= resource.data.total + 100
+        && request.resource.data.total <= 1000000000000
+        && resource.data.keys().hasOnly(['total','updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && (!('updatedAt' in resource.data) ||
+          (resource.data.updatedAt is timestamp && request.time >= resource.data.updatedAt + duration.value(5,'s')));
+    }
     match /{document=**} {
       allow read, write: if false;
     }

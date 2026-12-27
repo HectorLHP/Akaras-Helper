@@ -81,6 +81,7 @@
 </template>
 <script setup>
 import { reactive, ref, computed, watch } from 'vue'
+import {captureFeature} from '../telemetry.js'
 import RingPreview from './RingPreview.vue'
 import CappedNumberField from './CappedNumberField.vue'
 import {affixCapacity} from './affixCapacity.js'
@@ -102,8 +103,10 @@ const capacity=computed(()=>affixCapacity(stats,{item:'amulet',kind:kind.value,r
 function invalidate(){result.value=null}
 watch(stats,invalidate,{deep:true})
 watch([kind,skill],invalidate)
+watch(kind,item_kind=>captureFeature('calculator_type_selected',{calculator:'amulet',item_kind}))
 function calculate(){
   result.value=evaluateAmulet(stats,{kind:kind.value,resistanceMode:resistanceMode,skill:skill.value,edition:edition})
+  captureFeature('calculator_calculated',{calculator:'amulet',item_kind:kind.value,valid:result.value.ok})
   if(result.value.ok)group.value=fits.value[0]?.group||null
 }
 function reset(){
