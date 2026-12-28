@@ -37,8 +37,8 @@
       <span v-if="authStatus" role="alert">{{authStatus}}</span>
       <small>Contact: akarashelper@gmail.com</small>
       <div v-if="analyticsAvailable" class="analytics-choice" aria-label="Optional analytics preference">
-        <template v-if="analyticsPreference===null"><span>Allow optional usage analytics?</span><button type="button" @click="chooseAnalytics('yes')">Allow</button><button type="button" @click="chooseAnalytics('no')">Keep off</button></template>
-        <template v-else><span>Optional analytics: {{ analyticsPreference==='yes'?'allowed':'off' }}</span><button type="button" @click="chooseAnalytics(analyticsPreference==='yes'?'no':'yes')">{{ analyticsPreference==='yes'?'Turn off':'Allow' }}</button></template>
+        <span>Usage statistics: {{ analyticsPreference==='yes'?'on':'off' }}</span>
+        <button type="button" @click="chooseAnalytics(analyticsPreference==='yes'?'no':'yes')">{{ analyticsPreference==='yes'?'Turn off':'Turn on' }}</button>
       </div>
       <small v-else-if="localPreview">Analytics disabled in local preview.</small>
     </footer>
