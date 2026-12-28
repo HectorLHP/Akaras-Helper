@@ -15,7 +15,7 @@ export function loadUsagePreference(storage){
 const calculatorKinds={ring:new Set(['rare','blood','caster']),amulet:new Set(['rare','caster'])}
 const featureEvents=new Set(['calculator_calculated','calculator_type_selected','byte_mascot_opened','byte_mascot_fed','byte_mascot_split','support_link_clicked','roadmap_opened','feedback_opened'])
 export const mayCaptureFeature=(choice,event)=>choice==='yes'&&featureEvents.has(event)
-const publicRoutes=new Set(['/home','/rings','/amulets','/privacy-policy','/terms-and-conditions'])
+const publicRoutes=new Set(['/home','/rings','/amulets','/guides/crafted-rings','/privacy-policy','/terms-and-conditions'])
 export const safePagePath=path=>publicRoutes.has(path)?path:path==='/'?'/home':'/other'
 export const mayCapturePage=(choice,path)=>choice==="yes"&&safePagePath(path)!=="/other";
 export const feedbackCategories=['Bug Report','Feature Request','Other']
