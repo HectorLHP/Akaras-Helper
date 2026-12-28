@@ -1,7 +1,7 @@
 <template>
   <v-app id="ringApp">
     <v-container id="container" class="d-flex flex-column justify-center" fluid>
-      <h1 class="ring-sr-title">Ring calculator</h1>
+      <h1 class="ring-sr-title">Diablo 2 Resurrected ring value calculator</h1>
       <!-- Dropdown for Ring Type -->
 
       <v-row id="ring-type-row">
@@ -124,12 +124,16 @@
           </details>
         </v-col>
       </v-row>
+      <SeoSummary :page="seoPages['/rings']" />
     </v-container>
   </v-app>
 </template>
 
 <script setup>
+import SeoSummary from "./SeoSummary.vue"
+import {seoPages} from "../seoContent.js"
 import { ref, reactive, computed, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import {captureFeature} from '../telemetry.js'
 import Speedometer from './vue-speedometer.vue'
 import RingFitPanel from './RingFitPanel.vue'
@@ -145,7 +149,10 @@ const evaluatedStats = ref({})
 const totalScore = computed(()=>evaluation.value?.ok ? (evaluation.value.score ?? 0) : 0)
 const scoreMax = computed(()=>evaluation.value?.ok ? (evaluation.value.scoreMax ?? 0) : 0)
 const ringTypes = [{title:'Rare Ring',value:'rare'},{title:'Blood Ring (Crafted)',value:'blood'},{title:'Caster Ring (Crafted)',value:'caster'}]
-const selectedRingType = ref('rare')
+const route = useRoute()
+const preferredKind = kind => ['rare','blood','caster'].includes(kind) ? kind : 'rare'
+const selectedRingType = ref(preferredKind(route.query.kind))
+watch(()=>route.query.kind,kind=>{if(kind!==undefined)selectedRingType.value=preferredKind(kind)})
 const recipe=computed(()=>ringRecipes[selectedRingType.value]||null)
 const shownOptionalStats=computed(()=>selectedRingType.value==='caster'?optionalStats.filter(k=>k!=='energy'):optionalStats)
 const edition = 'rotw'

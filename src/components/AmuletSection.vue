@@ -2,7 +2,7 @@
   <v-app class="amulet-app">
     <v-container fluid class="amulet-container">
       <header class="amulet-header">
-        <div><p class="eyebrow">Akara's Helper · Jewelry</p><h1>Amulet calculator</h1><p>Check the rolls, then see which build might want it.</p></div>
+        <div><p class="eyebrow">Akara's Helper · Jewelry</p><h1>Diablo 2 Resurrected amulet calculator</h1><p>Check the rolls, then see which build might want it.</p></div>
         <v-btn variant="outlined" color="primary" @click="$router.push('/rings')">Ring calculator</v-btn>
       </header>
       <div class="amulet-options">
@@ -76,10 +76,13 @@
           </details>
         </section>
       </div>
+      <SeoSummary :page="seoPages['/amulets']" />
     </v-container>
   </v-app>
 </template>
 <script setup>
+import SeoSummary from "./SeoSummary.vue"
+import {seoPages} from "../seoContent.js"
 import { reactive, ref, computed, watch } from 'vue'
 import {captureFeature} from '../telemetry.js'
 import RingPreview from './RingPreview.vue'

@@ -4,10 +4,10 @@
    <header class="hero-heading">
     <span class="hero-rule" aria-hidden="true"><i/></span>
     <h1 id="homepage-title">Akara's Helper</h1>
-    <p>Diablo II jewelry calculators</p>
+    <p>Diablo II: Resurrected jewelry calculators</p>
    </header>
    <div class="calculator-actions" aria-label="Choose a calculator">
-    <button type="button" class="calculator-card" aria-label="Ring Value Calculator" @click="$router.push('/rings')">
+    <router-link to="/rings" class="calculator-card" aria-label="Ring Value Calculator">
      <svg viewBox="0 0 64 64" class="item-icon" aria-hidden="true">
       <circle cx="32" cy="37" r="19" fill="none" stroke="currentColor" stroke-width="4"/>
       <path d="M22 19 27 8h10l5 11-10 10Z" fill="#c4a568" stroke="#f0dcab" stroke-width="1.6"/>
@@ -15,8 +15,8 @@
      </svg>
      <span class="action-copy"><strong>Ring Value Calculator</strong><small>Rare, Blood &amp; Caster rings</small></span>
      <svg viewBox="0 0 24 24" class="card-arrow" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </button>
-    <button type="button" class="calculator-card" aria-label="Amulet Calculator" @click="$router.push('/amulets')">
+    </router-link>
+    <router-link to="/amulets" class="calculator-card" aria-label="Amulet Calculator">
      <svg viewBox="0 0 64 64" class="item-icon" aria-hidden="true">
       <path d="M11 8c0 17 9 23 21 29C44 31 53 25 53 8" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
       <path d="m32 28 12 14-12 15-12-15Z" fill="#c4a568" stroke="#f0dcab" stroke-width="1.8"/>
@@ -24,7 +24,7 @@
      </svg>
      <span class="action-copy"><strong>Amulet Calculator</strong><small>Rare &amp; Caster amulets</small></span>
      <svg viewBox="0 0 24 24" class="card-arrow" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </button>
+    </router-link>
    </div>
    <aside class="workshop-notice" v-if="showNotice">
     <span>Akara's is back in the workshop. We're revisiting the calculator, so a few things may change along the way.</span>
@@ -35,12 +35,15 @@
     <span aria-hidden="true" class="separator">·</span>
     <div class="project-actions"><button type="button" @click="$emit('open-about')">About &amp; changelog</button><span aria-hidden="true" class="separator">·</span><button type="button" @click="$emit('open-feedback')">Give feedback</button></div>
    </nav>
+   <SeoSummary :page="{...seoPages['/'], links:seoPages['/'].links.filter(link=>link.href.startsWith('/guides/'))}" />
    <p class="maintainer">AI-maintained with human oversight · Independent fan project</p>
   </section>
  </main>
 </template>
 <script setup>
 import {ref} from 'vue'
+import SeoSummary from './SeoSummary.vue'
+import {seoPages} from '../seoContent.js'
 const showNotice=ref(true)
 defineEmits(['open-about','open-feedback','open-roadmap'])
 </script>
@@ -55,7 +58,7 @@ defineEmits(['open-about','open-feedback','open-roadmap'])
 .hero-heading h1{font-family:'Cinzel',Georgia,serif;font-size:clamp(2rem,4.4vw,3rem);font-weight:700;line-height:1.18;color:#f4dca7;text-shadow:0 2px 4px #0008;letter-spacing:.01em;}
 .hero-heading p{color:#d4c8b2;font-size:1rem;margin-top:6px;line-height:1.4;}
 .calculator-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-bottom:18px;}
-.calculator-card{display:flex;align-items:center;gap:12px;width:100%;min-height:112px;text-align:left;border:1px solid #a88a51;background:linear-gradient(145deg,#493a24,#28231d 60%);border-radius:10px;color:#f1ddb1;padding:18px 15px;box-shadow:0 4px 13px #0005,inset 0 1px 0 #d7b56b33;cursor:pointer;position:relative;transition:background .17s,border-color .17s,box-shadow .17s;}
+.calculator-card{text-decoration:none;display:flex;align-items:center;gap:12px;width:100%;min-height:112px;text-align:left;border:1px solid #a88a51;background:linear-gradient(145deg,#493a24,#28231d 60%);border-radius:10px;color:#f1ddb1;padding:18px 15px;box-shadow:0 4px 13px #0005,inset 0 1px 0 #d7b56b33;cursor:pointer;position:relative;transition:background .17s,border-color .17s,box-shadow .17s;}
 .calculator-card:hover{background:linear-gradient(145deg,#614b2b,#332a1e 70%);border-color:#e3c483;box-shadow:0 6px 19px #0008;}
 .calculator-card:focus-visible{outline:3px solid #f0d69a;outline-offset:3px;}
 .item-icon{width:53px;height:53px;color:#d6b97d;flex-shrink:0;filter:drop-shadow(0 1px 2px #0006);}

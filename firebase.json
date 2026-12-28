@@ -8,8 +8,36 @@
     ],
     "rewrites": [
       {
-        "source": "**",
-        "destination": "/index.html"
+        "source": "/rings",
+        "destination": "/rings.html"
+      },
+      {
+        "source": "/amulets",
+        "destination": "/amulets.html"
+      },
+      {
+        "source": "/guides/crafted-rings",
+        "destination": "/guides/crafted-rings.html"
+      },
+      {
+        "source": "/login",
+        "destination": "/login.html"
+      },
+      {
+        "source": "/register",
+        "destination": "/register.html"
+      },
+      {
+        "source": "/reset-password",
+        "destination": "/reset-password.html"
+      },
+      {
+        "source": "/terms-and-conditions",
+        "destination": "/terms-and-conditions.html"
+      },
+      {
+        "source": "/privacy-policy",
+        "destination": "/privacy-policy.html"
       }
     ],
     "headers": [
@@ -33,6 +61,15 @@
             "value": "camera=(), microphone=(), geolocation=(), payment=()"
           }
         ]
+      }
+    ],
+    "cleanUrls": true,
+    "trailingSlash": false,
+    "redirects": [
+      {
+        "source": "/home",
+        "destination": "/",
+        "type": 301
       }
     ]
   }
