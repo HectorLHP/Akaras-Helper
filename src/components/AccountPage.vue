@@ -78,7 +78,7 @@ async function submit(){
 }
 </script>
 <style scoped>
-.account-page {min-height:100vh;padding:90px 18px 50px;display:flex;align-items:flex-start;justify-content:center;background:linear-gradient(135deg,rgba(16,13,10,.85),rgba(20,18,15,.9)),url('/images/d2background1.png') center/cover;color:#ece7dd}
+.account-page {min-height:100vh;padding:90px 18px 50px;display:flex;align-items:flex-start;justify-content:center;background:linear-gradient(135deg,rgba(16,13,10,.85),rgba(20,18,15,.9)),url('/images/d2background1.webp') center/cover;color:#ece7dd}
 .account-card{max-width:430px;width:100%;padding:23px;background:#201d18;border:1px solid #796443;border-radius:11px;box-shadow:0 10px 35px rgba(0,0,0,.4)}
 .kicker{font-size:.75rem;color:#e3c483;text-transform:uppercase;letter-spacing:.1em;font-weight:700}
 h1{font-size:1.7rem;line-height:1.25;color:#f2ddac;margin:5px 0 12px}

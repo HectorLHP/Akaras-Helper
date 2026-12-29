@@ -123,7 +123,7 @@ function reset(){
 :deep(.v-input--disabled .v-field .v-label){opacity:1!important;color:#bcb09b!important;}
 :deep(.v-input--disabled .v-field input){color:#bcb09b!important;}
 
-.amulet-app { background:linear-gradient(135deg,rgba(16,13,10,.83),rgba(20,18,15,.86)),url('/images/background2.png') center/cover; min-height:100vh; padding:90px 22px 95px; color:#ece7dd; }
+.amulet-app { background:linear-gradient(135deg,rgba(16,13,10,.83),rgba(20,18,15,.86)),url('/images/background2.webp') center/cover; min-height:100vh; padding:90px 22px 95px; color:#ece7dd; }
 .amulet-container { max-width:1450px;margin:auto; }
 .amulet-header { display:flex;justify-content:space-between;align-items:center; gap:15px; margin-bottom:20px; }
 .amulet-header h1 {font-size:1.9rem;color:#f2ddac;line-height:1.25;}

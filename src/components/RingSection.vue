@@ -188,7 +188,7 @@ function clearInputs() {
   /* Anchor the original artwork below the app bar. Its title stays in a
      reserved header region instead of shifting as results grow. */
   background-color:#1b1916;
-  background-image:url('/images/background5.png');
+  background-image:url('/images/background5.webp');
   background-size:auto max(100vh,57.143vw);
   background-position:center 64px;
   background-repeat:no-repeat;
