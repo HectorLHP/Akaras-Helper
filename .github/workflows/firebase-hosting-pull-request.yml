@@ -32,6 +32,9 @@ jobs:
       - run: npm test
       - run: npm audit --audit-level=high
       - run: npm run build
+      - name: Prevent preview URLs from being indexed
+        run: |
+          node -e 'const fs=require("fs");const c=JSON.parse(fs.readFileSync("firebase.json","utf8"));c.hosting.headers.push({source:"**",headers:[{key:"X-Robots-Tag",value:"noindex, nofollow"}]});fs.writeFileSync("firebase.json",JSON.stringify(c,null,2));'
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}

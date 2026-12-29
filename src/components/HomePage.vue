@@ -48,7 +48,7 @@ const showNotice=ref(true)
 defineEmits(['open-about','open-feedback','open-roadmap'])
 </script>
 <style scoped>
-#homepage{background:linear-gradient(90deg,rgba(12,10,8,.27),rgba(12,10,8,.6) 50%,rgba(12,10,8,.27)),url('/images/background2.png') center/cover no-repeat;min-height:100vh;min-height:100svh;padding:110px 20px 64px;display:flex;justify-content:center;align-items:flex-start;color:#ece7dd;}
+#homepage{background:linear-gradient(90deg,rgba(12,10,8,.27),rgba(12,10,8,.6) 50%,rgba(12,10,8,.27)),url('/images/background2.webp') center/cover no-repeat;min-height:100vh;min-height:100svh;padding:110px 20px 64px;display:flex;justify-content:center;align-items:flex-start;color:#ece7dd;}
 .home-hero{width:min(100%,790px);text-align:center;padding:24px 20px 21px;border-radius:15px;background:rgba(19,16,13,.91);border:1px solid #6c5637;box-shadow:0 12px 42px #0007;backdrop-filter:blur(2px);}
 .hero-heading{margin-bottom:23px}
 .hero-rule{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 12px;color:#b99454;}
