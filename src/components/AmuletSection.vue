@@ -15,6 +15,7 @@
           <CappedNumberField label="Skill levels" v-model="stats.skillLevels" :disabled="!capacity.canEdit('skillLevels')" :title="capacity.reason('skillLevels')" min="0" max="2" :placeholder="capacity.canEdit('skillLevels')?'+1 or +2':''" variant="solo" density="compact" hide-details />
           <p class="sub-note">Class skill levels cover that class; a tab covers its tree. +All Skills is different and does not naturally roll here.</p>
           <p class="sub-note craft-hint" v-if="kind==='caster'">Enter the totals printed in-game: FCR 5–10 or 15–20, mana including the fixed +10–20, and regeneration 4–10%. We separate fixed bonuses from random affixes.</p>
+          <ResistanceModePicker v-model="resistanceMode" />
           <div class="field-grid">
             <CappedNumberField v-for="key in mainFields" :key="key" :label="fieldNames[key]" v-model="stats[key]" :disabled="!capacity.canEdit(key)" :title="capacity.reason(key)" min="0" :max="maxFor(key)" :placeholder="capacity.canEdit(key)?'Max: '+maxFor(key):''" variant="solo" density="compact" hide-details />
             <CappedNumberField v-if="kind==='caster'||(stats.manaRegen!=null&&stats.manaRegen!=='')" label="Mana Regeneration" v-model="stats.manaRegen" min="4" :max="kind==='caster'?10:0" variant="solo" density="compact" hide-details />
@@ -87,29 +88,32 @@ import { reactive, ref, computed, watch } from 'vue'
 import {captureFeature} from '../telemetry.js'
 import RingPreview from './RingPreview.vue'
 import CappedNumberField from './CappedNumberField.vue'
+import ResistanceModePicker from './ResistanceModePicker.vue'
+import {clearResistanceEntries} from './logic.js'
 import {affixCapacity} from './affixCapacity.js'
 import { rotwSkillOptions, fieldNames, rareCaps, mainFields, extraFields, amuletDisplayMax, evaluateAmulet, assessAmulet, amuletBreakpointComparison } from './amuletLogic.js'
 import { breakpointOptions } from './ringFit.js'
 const edition='rotw'
-const resistanceMode='separate'
+const resistanceMode=ref('separate')
 
 const kind=ref('rare'), skill=ref('none')
 const availableSkills=rotwSkillOptions
 const stats=reactive(Object.fromEntries(Object.keys(rareCaps).map(k=>[k,null])))
+watch(resistanceMode,()=>clearResistanceEntries(stats),{flush:'sync'})
 const result=ref(null), group=ref(null), otherFcr=ref('')
 const kindOptions=[{title:'Rare amulet',value:'rare'},{title:'Crafted Caster amulet',value:'caster'}]
 const castOptions=breakpointOptions
 const fits=computed(()=>assessAmulet(result.value))
 const comparison=computed(()=>amuletBreakpointComparison(group.value,otherFcr.value,result.value))
-const maxFor=k=>amuletDisplayMax(k,kind.value,resistanceMode)
-const capacity=computed(()=>affixCapacity(stats,{item:'amulet',kind:kind.value,resistanceMode:resistanceMode,edition:edition,skill:skill.value}))
+const maxFor=k=>amuletDisplayMax(k,kind.value,resistanceMode.value)
+const capacity=computed(()=>affixCapacity(stats,{item:'amulet',kind:kind.value,resistanceMode:resistanceMode.value,edition:edition,skill:skill.value}))
 function invalidate(){result.value=null}
 watch(stats,invalidate,{deep:true})
 watch([kind,skill],invalidate)
 watch(kind,item_kind=>captureFeature('calculator_type_selected',{calculator:'amulet',item_kind}))
 function calculate(){
-  result.value=evaluateAmulet(stats,{kind:kind.value,resistanceMode:resistanceMode,skill:skill.value,edition:edition})
-  captureFeature('calculator_calculated',{calculator:'amulet',item_kind:kind.value,valid:result.value.ok})
+  result.value=evaluateAmulet(stats,{kind:kind.value,resistanceMode:resistanceMode.value,skill:skill.value,edition:edition})
+  captureFeature('calculator_calculated',{calculator:'amulet',item_kind:kind.value,valid:result.value.ok,rolls:stats,resistance_mode:resistanceMode.value,skill_bonus:skill.value})
   if(result.value.ok)group.value=fits.value[0]?.group||null
 }
 function reset(){

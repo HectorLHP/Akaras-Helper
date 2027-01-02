@@ -99,7 +99,7 @@ export function evaluateAmulet(input,{kind='rare',resistanceMode='separate',skil
   const singles=resistanceStats.map(k=>raw[k]||0)
   const enteredTotals=resistanceStats.some(k=>present(input[k]))
   const resChoices=resistanceMode==='separate'||!enteredTotals?[{base:raw.allRes||0,singles}]:
-    (raw.allRes?[raw.allRes]:[0,...range(3,20)]).flatMap(base=>singles.every(v=>v>=base&&naturalValid('coldRes',v-base))?[{base,singles:singles.map(v=>v-base)}]:[])
+    (present(input.allRes)?[raw.allRes||0]:[0,...range(3,20)]).flatMap(base=>singles.every(v=>v>=base&&naturalValid('coldRes',v-base))?[{base,singles:singles.map(v=>v-base)}]:[])
   if(!resChoices.length)return fail(['Check all four resistance totals and optional known All Res; no valid natural split.'])
   const ar=raw.attackRating||0,mf=raw.magicFind||0
   const arChoices=[0,15,30].flatMap(bonus=>ar>=bonus&&naturalValid('attackRating',ar-bonus)?[{base:ar-bonus,bonus}]:[])

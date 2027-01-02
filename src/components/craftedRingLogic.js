@@ -1,7 +1,7 @@
 // Craft recipes: https://classic.battle.net/diablo2exp/items/crafted/blood.shtml
 // https://classic.battle.net/diablo2exp/items/crafted/caster.shtml
 // Natural pool: paired RotW 3.4 / LoD table as logic.js. Both recipe rows are identical.
-import { evaluateRareRing, displayedMax, maxValues, statNames, naturalValid, resistanceStats } from './logic.js'
+import { evaluateRareRing, displayedMax, maxValues, statNames, naturalValid, resistanceStats, hasEnteredValue } from './logic.js'
 import { ringRequiredLevel } from './requiredLevel.js'
 export const ringRecipes={
  blood:{name:'Blood Ring',fixed:{strength:[1,5],life:[10,20],lifeLeech:[1,3]},recipe:'Magic Ring + Sol + Perfect Ruby + Jewel'},
@@ -44,8 +44,8 @@ export function evaluateCraftedRing(input,{kind='blood',resistanceMode='separate
  for(const split of allSplits){
   const residual={...raw}
   // Explicit zero totals differ from absent inputs; retain them through the fixed/random split.
-  if(resistanceMode==='totals')for(const key of resistanceStats){
-   if(input[key]!==undefined && input[key]!==null && input[key]!=='' && Number(input[key])===0)residual[key]=0
+  if(resistanceMode==='totals')for(const key of ['allRes',...resistanceStats]){
+   if(hasEnteredValue(input[key]) && Number(input[key])===0)residual[key]=0
   }
   split.forEach(({key,random})=>{if(random)residual[key]=random;else delete residual[key]})
   const natural=evaluateRareRing(residual,{resistanceMode,edition,allowEmptyResidual:true})

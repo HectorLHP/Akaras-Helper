@@ -1,6 +1,6 @@
 // Visual formatting of the entered values only. No item names, unknown stats,
 // required levels, defense, or values are generated here.
-import { resistanceStats } from './logic.js'
+import { resistanceStats, hasEnteredValue } from './logic.js'
 const val = (stats,key) => {
   const n=Number(stats[key])
   return Number.isFinite(n) && n!==0 ? n : 0
@@ -28,7 +28,7 @@ export function formatRingPreview(stats, resistanceMode='separate', allResCap=11
   add('manaRegen',v=>'Regenerate Mana '+v+'%')
   add('lifeReplenish',v=>'Replenish Life '+signed(v))
   const all=n('allRes'), singles=resistanceStats.map(n)
-  const onlyAll=singles.every(x=>x===0)
+  const onlyAll=!resistanceStats.some(key=>hasEnteredValue(stats[key]))
   const totals = resistanceMode==='separate' || onlyAll ? singles.map(x=>x+all) : singles
   // The game abbreviates the four equal natural all-res bonuses, and displays
   // effective individual totals when one element differs. Keep impossible

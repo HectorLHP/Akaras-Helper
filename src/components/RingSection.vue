@@ -34,6 +34,7 @@
               <CappedNumberField label="Mana Regeneration" v-model="itemStats.manaRegen" min="4" max="10" variant="solo" density="compact" hide-details />
             </div>
           </div>
+          <ResistanceModePicker v-model="resistanceMode" />
           <div class="affix-columns d-flex flex-row">
           <!-- Suffix Stats -->
 
@@ -139,8 +140,9 @@ import Speedometer from './vue-speedometer.vue'
 import RingFitPanel from './RingFitPanel.vue'
 import RingPreview from './RingPreview.vue'
 import CappedNumberField from './CappedNumberField.vue'
+import ResistanceModePicker from './ResistanceModePicker.vue'
 import {affixCapacity} from './affixCapacity.js'
-import { maxValues, prefixStats, suffixStats, optionalStats, statNames } from './logic.js'
+import { maxValues, prefixStats, suffixStats, optionalStats, statNames, clearResistanceEntries } from './logic.js'
 import { evaluateRing, ringDisplayMax, ringRecipes } from './craftedRingLogic.js'
 
 const itemStats = reactive(Object.fromEntries([...Object.keys(maxValues),'manaRegen'].map(key=>[key,null])))
@@ -156,9 +158,10 @@ watch(()=>route.query.kind,kind=>{if(kind!==undefined)selectedRingType.value=pre
 const recipe=computed(()=>ringRecipes[selectedRingType.value]||null)
 const shownOptionalStats=computed(()=>selectedRingType.value==='caster'?optionalStats.filter(k=>k!=='energy'):optionalStats)
 const edition = 'rotw'
-const resistanceMode = 'separate'
-const fieldCap = stat => ringDisplayMax(stat,selectedRingType.value,resistanceMode)
-const capacity=computed(()=>affixCapacity(itemStats,{item:'ring',kind:selectedRingType.value,resistanceMode:resistanceMode,edition:edition}))
+const resistanceMode = ref('separate')
+watch(resistanceMode,()=>clearResistanceEntries(itemStats),{flush:'sync'})
+const fieldCap = stat => ringDisplayMax(stat,selectedRingType.value,resistanceMode.value)
+const capacity=computed(()=>affixCapacity(itemStats,{item:'ring',kind:selectedRingType.value,resistanceMode:resistanceMode.value,edition:edition}))
 
 function invalidateResult() {
   evaluatedStats.value={}
@@ -168,9 +171,9 @@ watch(itemStats,invalidateResult,{deep:true})
 watch(selectedRingType,kind=>{invalidateResult();captureFeature('calculator_type_selected',{calculator:'ring',item_kind:kind})})
 function calculateValue() {
   if(selectedRingType.value==="rare"&&!Object.values(itemStats).some(v=>v!==null&&v!==""&&Number(v)!==0)){evaluation.value={ok:false,errors:["Enter at least one modeled stat before calculating."]};evaluatedStats.value={};captureFeature('calculator_calculated',{calculator:'ring',item_kind:selectedRingType.value,valid:false});return}
-  evaluation.value=evaluateRing(itemStats,{kind:selectedRingType.value,resistanceMode:resistanceMode,edition:edition})
+  evaluation.value=evaluateRing(itemStats,{kind:selectedRingType.value,resistanceMode:resistanceMode.value,edition:edition})
   evaluatedStats.value=evaluation.value.ok ? evaluation.value.stats : {}
-  captureFeature('calculator_calculated',{calculator:'ring',item_kind:selectedRingType.value,valid:evaluation.value.ok})
+  captureFeature('calculator_calculated',{calculator:'ring',item_kind:selectedRingType.value,valid:evaluation.value.ok,rolls:itemStats,resistance_mode:resistanceMode.value})
 }
 function clearInputs() {
   Object.keys(itemStats).forEach(stat=>itemStats[stat]=null)
