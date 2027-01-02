@@ -87,3 +87,16 @@ test('zero placeholder does not circumvent a full independent-affix side',()=>{
  const totals=affixCapacity({mana:90,allRes:11,coldRes:0},{resistanceMode:'totals'})
  assert.equal(totals.canEdit('coldRes'),true)
 })
+
+test('capacity respects a known zero All Res instead of inferring an overlapping prefix',()=>{
+ for(const item of ['ring','amulet']){
+  const totals={allRes:0,coldRes:11,fireRes:11,lightningRes:11}
+  const opts={item,resistanceMode:'totals'}
+  const known=affixCapacity(totals,opts)
+  assert.equal(known.valid,true)
+  assert.equal(known.prefixRoom,false)
+  assert.equal(known.canEdit('poisonRes'),false)
+  const unknown=affixCapacity({...totals,allRes:null},opts)
+  assert.equal(unknown.canEdit('poisonRes'),true)
+ }
+})

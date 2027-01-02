@@ -3,6 +3,10 @@ import { ringRequiredLevel } from './requiredLevel.js'
 // https://planetdiablo.eu/d2dbneu/itemdb/affix_chances_rare.php?ilvl=99&item=Ring&lang=en&mlvl=0&patch=d2r&qlvl=1&type=ring&version=lod
 // High-level modeled natural rows match the paired RotW 3.4 / LoD game-data tables; RotW adds Lethargy charges.
 export const resistanceStats = ['coldRes', 'fireRes', 'lightningRes', 'poisonRes']
+export const hasEnteredValue = value => value !== undefined && value !== null && value !== ''
+export function clearResistanceEntries(stats) {
+  for (const key of ['allRes', ...resistanceStats]) stats[key] = null
+}
 export const prefixStats = ['attackRating', 'mana', ...resistanceStats, 'allRes']
 export const suffixStats = ['fcr','lifeLeech','manaLeech','strength','dexterity','life','lifeReplenish','minDamage','maxDamage']
 export const optionalStats = ['manaOnKill', 'magicFind', 'energy', 'goldFind', 'physicalDamageReduced', 'magicDamageReduced', 'poisonLengthReduced']
@@ -82,7 +86,7 @@ export function evaluateRareRing(input,{resistanceMode='separate',edition='rotw'
   }
   if (errors.length) return invalidResult([...new Set(errors)])
   if (!allowEmptyResidual && !Object.keys(raw).length) return invalidResult(['Enter at least one modeled stat.'])
-  const enteredTotals = resistanceStats.some(k=>input[k]!==undefined && input[k]!==null && input[k]!=='')
+  const enteredTotals = resistanceStats.some(k=>hasEnteredValue(input[k]))
 
   const fixedStats = Object.fromEntries(Object.entries(raw).filter(([k])=>!['attackRating','magicFind','allRes',...resistanceStats].includes(k)))
   const fixedPrefixes = fixedStats.mana ? 1 : 0
@@ -94,7 +98,7 @@ export function evaluateRareRing(input,{resistanceMode='separate',edition='rotw'
   if (resistanceMode === 'separate' || !enteredTotals) {
     resChoices=[{base:raw.allRes||0, singles}]
   } else {
-    const possibleBase = raw.allRes ? [raw.allRes] : [0,...choices(3,11)]
+    const possibleBase = hasEnteredValue(input.allRes) ? [raw.allRes||0] : [0,...choices(3,11)]
     for (const base of possibleBase) {
       if (singles.every(v=>v>=base && naturalValid(resistanceStats[0],v-base))) {
         resChoices.push({base,singles:singles.map(v=>v-base)})

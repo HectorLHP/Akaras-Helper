@@ -39,7 +39,7 @@ export function affixCapacity(input,{item='ring',kind='rare',resistanceMode='sep
    if(prefixRoom)return true
    if(totalCache.has(key))return totalCache.get(key)
    const cap=item==='ring'?11:20
-   const known=entered(working.allRes)&&Number(working.allRes)>0?Number(working.allRes):null
+   const known=entered(working.allRes)?Number(working.allRes):null
    const bases=known!==null?[known]:[0,...Array.from({length:cap-2},(_,i)=>i+3)]
    const fit=bases.some(base=>{
      if(key==='allRes'&&base===0)return false

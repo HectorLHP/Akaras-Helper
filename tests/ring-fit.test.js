@@ -336,3 +336,39 @@ test('required-level estimates use compatible natural tiers and different ring/a
  assert.equal(evaluateAmulet({fcr:10,mana:20,manaRegen:4},{kind:'caster'}).minRequiredLevel,13)
  assert.equal(evaluateAmulet({lifeLeech:6,fcr:10,mana:20,manaRegen:4},{kind:'caster'}).minRequiredLevel,95)
 })
+
+test('known zero All Res never infers a hidden shared resistance, but blank does',()=>{
+ const totals={coldRes:11,fireRes:11,lightningRes:11,poisonRes:11}
+ const mode={resistanceMode:'totals'}
+ const recipes=[
+  s=>evaluateRareRing(s,mode),
+  s=>evaluateAmulet(s,mode),
+  s=>evaluateCraftedRing({...s,strength:1,life:10,lifeLeech:1},{...mode,kind:'blood'}),
+  s=>evaluateCraftedRing({...s,energy:1,mana:10,manaRegen:4},{...mode,kind:'caster'}),
+  s=>evaluateAmulet({...s,fcr:10,mana:20,manaRegen:4},{...mode,kind:'caster'})
+ ]
+ for(const evaluate of recipes){
+  for(const allRes of [0,'0'])assert.equal(evaluate({...totals,allRes}).ok,false)
+  for(const allRes of [null,undefined,''])assert.equal(evaluate({...totals,allRes}).ok,true)
+ }
+ const knownZero=evaluateRareRing({allRes:0,fireRes:11,coldRes:11},mode)
+ assert.equal(knownZero.ok,true)
+ assert.equal(knownZero.stats.allRes,undefined)
+ assert.equal(knownZero.prefixes,2)
+})
+
+test('preview distinguishes explicit zero totals from no totals, for both jewelry types',()=>{
+ const zero={allRes:11,coldRes:0,fireRes:0,lightningRes:0,poisonRes:0}
+ assert.deepEqual(formatRingPreview(zero,'totals'),[])
+ assert.deepEqual(formatAmuletPreview(zero,'none','totals'),[])
+ assert.deepEqual(formatRingPreview({allRes:11,coldRes:null},'totals'),['All Resistances +11'])
+ assert.deepEqual(formatAmuletPreview({allRes:20,coldRes:''},'none','totals'),['All Resistances +20'])
+ assert.deepEqual(formatRingPreview({allRes:11,fireRes:41,coldRes:11,lightningRes:11,poisonRes:11},'totals'),['Cold Resist +11%','Fire Resist +41%','Lightning Resist +11%','Poison Resist +11%'])
+})
+
+test('mode-switch clearing removes only resistance values',async()=>{
+ const {clearResistanceEntries}=await import('../src/components/logic.js')
+ const stats={life:40,fcr:10,allRes:11,fireRes:41,coldRes:11,lightningRes:11,poisonRes:11}
+ clearResistanceEntries(stats)
+ assert.deepEqual(stats,{life:40,fcr:10,allRes:null,fireRes:null,coldRes:null,lightningRes:null,poisonRes:null})
+})

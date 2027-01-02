@@ -36,11 +36,7 @@
       <nav aria-label="Project information"><button type="button" @click="openAbout">About &amp; changelog</button><button type="button" @click="openRoadmap">Community roadmap</button><button type="button" @click="openFeedbackForm">Give feedback</button><router-link to="/privacy-policy">Privacy Policy</router-link><router-link to="/terms-and-conditions">Terms of Service</router-link><router-link v-if="!signedIn" to="/login">{{localPreview?'Optional account (demo)':'Optional account'}}</router-link></nav>
       <span v-if="authStatus" role="alert">{{authStatus}}</span>
       <small>Contact: akarashelper@gmail.com</small>
-      <div v-if="analyticsAvailable" class="analytics-choice" aria-label="Optional analytics preference">
-        <span>Usage statistics: {{ analyticsPreference==='yes'?'on':'off' }}</span>
-        <button type="button" @click="chooseAnalytics(analyticsPreference==='yes'?'no':'yes')">{{ analyticsPreference==='yes'?'Turn off':'Turn on' }}</button>
-      </div>
-      <small v-else-if="localPreview">Analytics disabled in local preview.</small>
+      <small v-if="localPreview">Analytics disabled in local preview.</small>
     </footer>
   </v-app>
 </template>
@@ -51,7 +47,7 @@ import FeedbackForm from './components/FeedbackForm.vue';
 import ByteSupport from './components/ByteSupport.vue';
 import ProjectAbout from './components/ProjectAbout.vue';
 import CommunityRoadmap from './components/CommunityRoadmap.vue';
-import {analyticsChoice,telemetryAvailable,setAnalyticsChoice,captureFeature} from './telemetry.js';
+import {captureFeature} from './telemetry.js';
 
 
 export default {
@@ -59,14 +55,12 @@ export default {
   data() {
     return {
       localPreview: import.meta.env.VITE_LOCAL_PREVIEW === 'true',
-      analyticsAvailable:telemetryAvailable(), analyticsPreference:analyticsChoice(),
       signedIn:false, signingOut:false, authStatus:'', unsubscribeAuth:null,
       showModal: false, // Controls visibility of the modal
       paypalLink: "https://www.paypal.com/donate/?hosted_button_id=NMP34339FZV9J", // Your PayPal donation link
     };
   },
   methods: {
-    chooseAnalytics(choice){this.analyticsPreference=setAnalyticsChoice(choice,this.$route.path);},
     async logout(){
       if(this.signingOut||this.localPreview)return;
       this.signingOut=true;this.authStatus='';
@@ -125,7 +119,6 @@ export default {
 .project-footer a,.project-footer button {color:#e3c483;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:.8rem;}
 .project-footer button:focus-visible {outline:2px solid #e3c483;outline-offset:4px;}
  .project-footer small {color:#b8af9f;}
-.analytics-choice{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 12px;align-items:center;font-size:.75rem;color:#b8af9f;}
 /* Legacy fixed styles unused */
 .feedback-button-wrapper {
   position: fixed;

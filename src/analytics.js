@@ -1,9 +1,10 @@
 /**
  * Allow only known routes, feature events and explicit feedback. No account
- * identifiers, full URLs, queries, referrers, input telemetry or user profiles.
+ * identifiers, full URLs, queries, referrers, arbitrary input or user profiles.
  * Every usage event has a fresh random event identifier only; no linking across
  * events, sessions or accounts.
  */
+import {calculatorRollProperties} from './calculatorTelemetry.js'
 export const previousBrowserKeyName='akara-analytics-browser'
 export const analyticsPreferenceKey='akara-optional-analytics'
 export function loadUsagePreference(storage){
@@ -11,6 +12,31 @@ export function loadUsagePreference(storage){
  // without generating or reading any new identifier.
  try{storage?.removeItem(previousBrowserKeyName)}catch{}
  try{return storage?.getItem(analyticsPreferenceKey)==='no'?'no':'yes'}catch{return 'yes'}
+}
+// Read the saved choice at capture time, so a refusal in another open tab
+// takes effect without waiting for that tab's storage event to be delivered.
+export function createUsagePreference(storage){
+ let choice=loadUsagePreference(storage)
+ let localOnly=false
+ return {
+  get(){
+   if(!localOnly&&storage){
+    try{choice=storage.getItem(analyticsPreferenceKey)==='no'?'no':'yes'}catch{}
+   }
+   return choice
+  },
+  set(next){
+   if(!['yes','no'].includes(next))return this.get()
+   if(!storage){choice=next;localOnly=true;return choice}
+   try{storage.setItem(analyticsPreferenceKey,next);choice=next;localOnly=false}
+   catch{
+    // Refusal still applies locally if persistence fails. A failed opt-in
+    // must not override a stored or local refusal.
+    if(next==='no'){choice='no';localOnly=true}
+   }
+   return this.get()
+  },
+ }
 }
 const calculatorKinds={ring:new Set(['rare','blood','caster']),amulet:new Set(['rare','caster'])}
 const featureEvents=new Set(['calculator_calculated','calculator_type_selected','byte_mascot_opened','byte_mascot_fed','byte_mascot_split','support_link_clicked','roadmap_opened','feedback_opened'])
@@ -34,6 +60,7 @@ export function scrubEvent(event){
    if(event.event==='calculator_calculated'){
     if(typeof raw.valid!=='boolean')return null
     properties.valid=raw.valid
+    Object.assign(properties,calculatorRollProperties(raw))
    }
   }
   if(event.event==='byte_mascot_fed'){
@@ -73,7 +100,7 @@ export const analyticsConfig={
  before_send:scrubEvent,
 }
 
-// No analytics SDK, user ID, cookie, browser hash, or recorded input is needed.
+// No analytics SDK, user ID, cookie, browser hash, or session recording is needed.
 // The capture API requires an ID; a fresh random value per event groups nothing.
 export function makeUsageSender({available,choice,privacyBlocked,key,fetchImpl=(...args)=>fetch(...args),uuid=()=>crypto.randomUUID()}){
  return (event,properties={})=>{
